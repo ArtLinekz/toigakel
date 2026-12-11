@@ -3507,7 +3507,8 @@ hdr();const h=demo?vDemo(demo):sp?vSpec(sp):(VIEWS[v]||(v='nf',vNF))();const pla
 mountThumbs($('app'));if(v==='home')heroMount();
 if(v==='edit'&&S.draft)remountPrev(1);
 if(demo)mount($('gvw'),dz(demo).tpl,DEFD(demo),{id:'demo'});
-if(v==='guest'&&ord()){const o=ord();mount($('gvw'),o.tpl,o.d,{id:o.id,R:o.rsvps})}}
+if(v==='guest'&&ord()){const o=ord();mount($('gvw'),o.tpl,o.d,{id:o.id,R:o.rsvps})}
+if(demo||v==='guest'){const g=$('gvw'),br=document.querySelector('#app .bar');if(g&&br){const fit=()=>{if(g.isConnected)g.style.bottom=br.offsetHeight+'px'};fit();setTimeout(fit,300)}}}
 const REV='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');REV.unobserve(x.target)}}),{threshold:.08}):null;
 function revealAll(){document.querySelectorAll('.rvl:not(.in)').forEach(e=>REV?REV.observe(e):e.classList.add('in'))}
 addEventListener('scroll',()=>{hov();const h=document.documentElement,p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);$('prog').style.transform='scaleX('+Math.min(1,Math.max(0,p))+')'},{passive:true});
@@ -4080,13 +4081,13 @@ var L=((window.CFG||{}).D||{}).lang||'kz';
 var Q={kz:'Неше адам келеді?',ru:'Сколько человек придёт?',uz:'Necha kishi keladi?',ky:'Канча киши келет?',en:'How many guests?'}[L]||'Неше адам келеді?';
 var H={kz:'Жауабыңызды таңдаңыз',ru:'Выберите ответ',uz:'Javobni tanlang',ky:'Жоопту тандаңыз',en:'Please choose an answer'}[L]||'Жауабыңызды таңдаңыз';
 var NO=/алмай|не смог|не приду|не прид|келмей|албайм|olmay|can.?t|cannot/i,TWO=/жұб|супруг|turmush|жубай/i;
-function bad(a){var h=a.getAttribute('href');return h===null||h===''||h==='#'||/^https?:\/\/(www\.)?2gis\.(kz|ru)\/?$/i.test(h)}
+function bad(a){var h=a.getAttribute('href');return h===null||h===''||h==='#'||/^https?:\/\/(www\.)?2gis\.(kz|ru)\/?$/i.test(h)||((window.CFG||{}).id!=='demo'&&/^https?:\/\/(www\.)?2gis\.(kz|ru)\/[a-z_-]+\/?$/i.test(h))}
 function vis(sc,no){sc.querySelectorAll('[data-tgc]').forEach(function(e){e.style.display=no?'none':''})}
 function cnt(before,ti,lb){if(!before||!ti||!before.parentNode)return;var box=before.parentNode;
 var c=ti.cloneNode(false);['id','required','autocomplete','placeholder','oninput','onkeydown','value'].forEach(function(a){c.removeAttribute(a)});c.type='number';c.name='c';c.min='1';c.max='20';c.value='1';c.setAttribute('inputmode','numeric');c.setAttribute('aria-label',Q);c.setAttribute('data-tgc','1');
-if(lb){var l=lb.cloneNode(false);l.removeAttribute('for');l.removeAttribute('id');l.textContent=Q;l.setAttribute('data-tgc','1');box.insertBefore(l,before)}else c.placeholder=Q;box.insertBefore(c,before);try{var cs=getComputedStyle(ti);['backgroundColor','backgroundImage','color','fontFamily','fontSize','fontWeight','letterSpacing','textTransform','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','height','width','maxWidth','boxSizing','display','marginTop','marginBottom','boxShadow','textAlign'].forEach(function(p){c.style[p]=cs[p]})}catch(e){}}
+if(lb){var l=lb.cloneNode(false);l.removeAttribute('for');l.removeAttribute('id');l.textContent=Q;l.setAttribute('data-tgc','1');box.insertBefore(l,before)}else{c.placeholder=Q;var l2=document.createElement('div');l2.textContent=Q;l2.setAttribute('data-tgc','1');l2.style.cssText='font-size:13px;opacity:.8;margin:8px 6px 4px;text-align:left';box.insertBefore(l2,before)}box.insertBefore(c,before);try{var cs=getComputedStyle(ti);['backgroundColor','backgroundImage','color','fontFamily','fontSize','fontWeight','letterSpacing','textTransform','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','height','width','maxWidth','boxSizing','display','marginTop','marginBottom','boxShadow','textAlign'].forEach(function(p){c.style[p]=cs[p]})}catch(e){}}
 function fix(){
-document.querySelectorAll('a.map,a.mp,a.mb,a[href*="2gis"]').forEach(function(a){if(bad(a))a.style.display='none'});
+document.querySelectorAll('a.map,a.mp,a.mb,a[href*="2gis"]').forEach(function(a){if(!bad(a))return;a.style.display='none';var n=a.nextElementSibling,k=0;while(n&&k<2){var c=(n.getAttribute('class')||'')+'';if(/(^| )(ch|sm)( |$)/.test(c)&&(n.tagName.toLowerCase()==='svg'||/адрес|адрес|карт|map/i.test(n.textContent||''))){n.style.display='none';n=n.nextElementSibling;k++}else break}});
 document.querySelectorAll('form').forEach(function(f){if(f.__tg)return;var rs=f.querySelectorAll('input[type=radio][name=a]');if(!rs.length)return;f.__tg=1;
 if(!f.noValidate){rs.forEach(function(r){r.checked=false});rs[0].required=true}
 if(!f.querySelector('[name=c]'))cnt(f.querySelector('button[type=submit],button:not([type])'),f.querySelector('input[type=text]'),f.querySelector('label:not(.op):not(.op2)'));
