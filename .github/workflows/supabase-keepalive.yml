@@ -1,0 +1,30 @@
+# Keeps the free Supabase project from pausing after 7 quiet days.
+# Every 2 days it reads one row from the public songs table.
+# The URL and public (publishable) key are read from index.html at run time,
+# so no secret is stored here.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read one row from Supabase
+        run: |
+          set -eu
+          URL=$(grep -oP "const SB=\{u:'\K[^']+" index.html | head -1)
+          KEY=$(grep -oP "const SB=\{u:'[^']+',k:'\K[^']+" index.html | head -1)
+          test -n "$URL" && test -n "$KEY"
+          code=$(curl -s -o /tmp/r.json -w '%{http_code}' --max-time 30 \
+            -H "apikey: $KEY" "$URL/rest/v1/songs?select=n&limit=1")
+          echo "HTTP $code"
+          test "$code" = "200"
