@@ -4201,7 +4201,7 @@ function kGo(sum){try{navigator.clipboard.writeText(String(sum))}catch(e){}toast
 const _kBody13=kBody;
 /* v14: self-employed Kaspi QR link. Kaspi doesn't prefill the amount, so it is shown large with a copy button. QR only on computers. */
 kBody=function(o){if(!o||PM!=='qr'||!KASPI.qr)return _kBody13(o);const sum=kSum(o);
- return `${kHead('Kaspi')}<div class="kp"><span class="mu">${T('Сумма к оплате','Төлейтін сома')}</span>
+ return `${kHead('Kaspi QR')}<div class="kp"><span class="mu">${T('Сумма к оплате','Төлейтін сома')}</span>
  <div class="kpa"><div class="kamt kbig">${money(sum)}</div><button type="button" class="btn o s kcp" onclick="cpy('${sum}')">${T('Копировать','Көшіру')}</button></div>
  <p class="mu kpn">${T('В Kaspi сумму вводите сами — вставьте её или наберите','Kaspi-де соманы өзіңіз жазасыз — көшіріп қойыңыз немесе теріңіз')}</p>
  <a class="btn k kgo" href="${esc(KASPI.qr)}" target="_blank" rel="noopener" onclick="kGo(${sum})">${T('Оплатить через Kaspi','Kaspi арқылы төлеу')}</a>
