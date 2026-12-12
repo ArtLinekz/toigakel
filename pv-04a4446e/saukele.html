@@ -138,10 +138,10 @@ form .bt{width:100%;margin-top:22px}
 .opc .k{color:#f3d58c}
 .opc .nm{font-size:clamp(42px,13vw,58px);margin:6px 0 10px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .opc .dl{color:#f3d58c}
-.veil{position:absolute;inset:-4% -4% 0;background:linear-gradient(180deg,#fff9f2d9 0%,#fff6eebf 60%,#fff3e8a6 100%);backdrop-filter:blur(2px);transform-origin:top;transition:transform 1.8s cubic-bezier(.6,0,.2,1),opacity 1.4s .4s;z-index:3;animation:vlr 1.6s .5s cubic-bezier(.4,0,.2,1) forwards}
+.veil{position:absolute;inset:-4% -4% 0;background:linear-gradient(180deg,#fff9f299 0%,#fff6ee6b 60%,#fff3e85c 100%);backdrop-filter:blur(1px);transform-origin:top;transition:transform 1.8s cubic-bezier(.6,0,.2,1),opacity 1.4s .4s;z-index:3;animation:vlr 1.6s .5s cubic-bezier(.4,0,.2,1) forwards}
 .veil i{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#c9a24e66 1.2px,#0000 1.8px) 0 0/16px 16px,radial-gradient(circle at 50% 50%,#c9a24e33 1px,#0000 1.6px) 8px 8px/16px 16px;-webkit-mask:linear-gradient(#000,#000a 70%,#0000);mask:linear-gradient(#000,#000a 70%,#0000)}
-.veil::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:radial-gradient(circle at 13px -6px,#0000 12px,#fff6ee 13px) 0 0/26px 26px repeat-x;opacity:.9}
-@keyframes vlr{to{transform:translateY(-56%) scaleY(.9)}}
+.veil::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:radial-gradient(circle at 13px -6px,#0000 12px,#fff6ee 13px) 0 0/26px 26px repeat-x;opacity:.7}
+@keyframes vlr{to{transform:translateY(-64%) scaleY(.9)}}
 #op .hint{color:#f3d58c;z-index:4}
 #op.go .veil{animation:none;transform:translateY(-105%);opacity:0}
 #op.go .sk{transform:translateY(-40px) scale(.9);opacity:0}
@@ -169,8 +169,9 @@ h2{font:400 clamp(30px,8.6vw,40px)/1.15 var(--fd);color:var(--ink)}
 .bt{background:#7a1022;color:#fbecd6;border-radius:40px}.bt.o{background:transparent;color:#7a1022;border-color:#7a1022}
 .ft{background:#3a0710;color:#fbecd6}.ft h2{color:#fbecd6}.ft small,.ft .dl{color:#f3d58c}
 .fab{background:#7a1022;color:#f3d58c}
-.sart2{background:radial-gradient(90% 70% at 50% 30%,#7a1022,#3a0710);display:grid;place-items:center}.sart2 svg{width:58%;height:auto}
+.sart2{background:radial-gradient(90% 70% at 50% 30%,#7a1022,#3a0710);display:grid;place-items:center}.sart2 svg{position:relative;inset:auto;width:58%;height:auto}
 @media(prefers-reduced-motion:reduce){.veil{animation:none}.sksv .fth,.sksv .pnd circle{animation:none}}
+.skc .sart2{display:grid;place-items:center}
 
 .bk2{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:90;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0000004d;color:#fff;font:500 16px/1 Montserrat,sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1px #ffffff33}</style></head><body class="lk"><a class="bk2" href="index.html" aria-label="Барлық дизайндар">←</a><div id="op" role="button" tabindex="0" aria-label="Шақыруды ашу"><div class="glo"></div><div class="sk" id="sk"></div><div class="opc" id="optx"></div><div class="veil"><i></i></div><div class="hint">Пердені көтеріңіз</div></div><main id="inv"></main><script>const TH={"mode": "one", "amb": "sparkles", "ambN": 12, "dur": 1800, "rev": 1200, "D": {"date": "2027-06-26", "time": "18:00", "venue": "«Алтын орда» мейрамханасы", "addr": "Алматы қаласы, Абай даңғылы, 100", "map": "", "wa": "", "photo": "", "prog": "17:00 — Қонақтарды қарсы алу\n18:00 — Той салтанатының басталуы\n21:00 — Торт және би кеші", "dc": ["#7a1022", "#d9b36c", "#fbf4ea"], "hosts": "Ата-анасы", "music": "1", "kind": "Қыз ұзату тойына шақыру", "env": "Аяулы қызымыздың ұзату тойы", "greet": "Құрметті қонақтар!", "msg": "Сіздерді аяулы қызымыздың ұзату тойына арналған салтанатты кешке шақырамыз. Ақ батаңызды беріп, қуанышымызға ортақ болыңыздар!", "bye": "Келіңіздер, қуанышымызға ортақ болыңыздар!", "name": "Аружан"}};
 /* kit: shared invitation builder; a design sets TH hooks and K section overrides */

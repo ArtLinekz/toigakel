@@ -129,9 +129,9 @@ form .bt{width:100%;margin-top:22px}
 .ring::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #6a401c66;pointer-events:none}
 .cloth{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fbf6ec repeating-linear-gradient(45deg,#0000 0 3px,#a3192b08 3px 4px);box-shadow:inset 0 4px 14px #0003;display:grid;place-items:center}
 .cloth svg{width:86%;height:86%}
-.mk>*{stroke-dasharray:1;stroke-dashoffset:1}
-.hp.on .mk>*,.in .mk>*{animation:sti 3.4s .3s cubic-bezier(.4,0,.3,1) forwards}
-.mk>*:nth-child(2){animation-delay:.3s!important}
+.mk path,.mk circle{stroke-dasharray:1;stroke-dashoffset:1}
+.hp.on .mk path,.hp.on .mk circle,.in .mk path,.in .mk circle{animation:sti 3.4s .3s cubic-bezier(.4,0,.3,1) forwards}
+.mk>g:nth-child(2) path{animation-delay:.6s!important}
 @keyframes sti{to{stroke-dashoffset:0}}
 .scr{position:absolute;left:50%;top:-14px;width:26px;height:24px;translate:-50% 0;border-radius:6px 6px 3px 3px;background:linear-gradient(90deg,#9a9a9a,#eee 45%,#888)}
 .opc{position:absolute;left:24px;right:24px;top:calc(33% + min(38vw,160px) + 22px);text-align:center;transition:opacity .5s}
@@ -144,7 +144,7 @@ form .bt{width:100%;margin-top:22px}
 #op.go .opc{opacity:0}#op.go .lin{opacity:0}
 .k{color:var(--ac);letter-spacing:.36em}
 .nm{font:700 clamp(46px,14vw,68px)/1 var(--fs);color:var(--ink)}
-.kam{font:italic 400 .5em var(--fb);color:var(--ac)}
+.kam{font:italic 400 clamp(22px,6.5vw,32px) var(--fd);margin:0 .25em;color:var(--ac)}
 .chp{position:relative;width:min(78%,320px);aspect-ratio:1}
 .cph{width:100%;height:100%;border-radius:50%;overflow:hidden}
 .cph img,.cph video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.15);transition:transform 3s cubic-bezier(.2,.7,.2,1)}
@@ -163,7 +163,7 @@ h2{font:700 clamp(30px,8.6vw,40px)/1.15 var(--fd);color:var(--ink)}
 .bt{background:var(--ac);color:#fff;border-radius:40px}.bt.o{background:transparent;color:var(--ac);border-color:var(--ac)}
 .fab{background:var(--ac);color:#fff}
 .kart{border-radius:50%;aspect-ratio:1;padding:10px;background:var(--wood)}
-.kart .cloth svg .mk>*{stroke-dashoffset:0}
+.kart .cloth svg .mk path,.kart .cloth svg .mk circle{stroke-dashoffset:0}
 
 .bk2{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:90;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0000004d;color:#fff;font:500 16px/1 Montserrat,sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1px #ffffff33}</style></head><body class="lk"><a class="bk2" href="index.html" aria-label="Барлық дизайндар">←</a><div id="op" role="button" tabindex="0" aria-label="Шақыруды ашу"><div class="lin"></div><div class="hp" id="hp"></div><div class="opc" id="optx"></div><div class="hint">Кестені ашыңыз</div></div><main id="inv"></main><script>const TH={"mode": "pair", "amb": "none", "dur": 1600, "rev": 1000, "stock": [4, 1, 2], "gal": [0, 1, 2, 3, 4, 5], "D": {"date": "2027-05-22", "time": "17:00", "venue": "«Алтын орда» мейрамханасы", "addr": "Алматы қаласы, Абай даңғылы, 100", "map": "", "wa": "", "photo": "", "prog": "17:00 — Қонақтарды қарсы алу\n18:00 — Той салтанатының басталуы\n21:00 — Торт және би кеші", "dc": ["#f4ede1", "#a3192b", "#2f4a3a"], "hosts": "Ата-аналары", "music": "1", "kind": "Үйлену тойына шақыру", "env": "Үйлену тойына шақыру", "greet": "Құрметті қонақтар!", "msg": "Қымбатты ағайын-туыс, құда-жекжат, дос-жарандар! Сіздерді шаңырағымыздың шаттығына — үйлену тойымызға арнайы шақырамыз. Қадамыңыз құтты, дастарханымыз кең болсын!", "bye": "Келіңіздер, қуанышымызға ортақ болыңыздар!", "groom": "Абылай", "bride": "Жания"}};
 /* kit: shared invitation builder; a design sets TH hooks and K section overrides */

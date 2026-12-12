@@ -137,7 +137,7 @@ form .bt{width:100%;margin-top:22px}
 #op.on .dms .stb{animation:bl 2.2s 1.2s ease-out}
 @keyframes vib{to{transform:translateX(.7px)}}
 @keyframes bl{0%{opacity:1}100%{opacity:0}}
-.opc{position:absolute;left:24px;right:24px;top:calc(3% + min(52vh,420px) - 10px);text-align:center;transition:opacity .5s}
+.opc{position:absolute;left:24px;right:24px;top:calc(3% + min(52vh,420px) + 14px);text-align:center;transition:opacity .5s}
 .opc>*{opacity:0;animation:fu 1.2s cubic-bezier(.2,.7,.2,1) forwards}
 .opc>*:nth-child(1){animation-delay:1.5s}.opc>*:nth-child(2){animation-delay:1.75s}.opc>*:nth-child(3){animation-delay:2s}.opc>*:nth-child(4){animation-delay:2.25s}
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -177,8 +177,9 @@ h2{font:400 clamp(28px,8vw,38px)/1.18 var(--fd);color:var(--ink)}
 .bt{background:#3a2414;color:#f3d58c;border-radius:12px}.bt.o{background:transparent;color:#3a2414;border-color:#3a2414}
 .ft{background:#2a1a10;color:#f6ead0}.ft h2{color:#fff3dc}.ft small,.ft .dl{color:#e9cf8f}
 .fab{background:#3a2414;color:#f3d58c}
-.dart{background:radial-gradient(circle at 50% 30%,#4a2e1a,#1f130b);display:grid;place-items:center}.dart svg{height:86%;width:auto;rotate:-18deg}
+.dart{background:radial-gradient(circle at 50% 30%,#4a2e1a,#1f130b);display:grid;place-items:center}.dart svg{position:relative;inset:auto;height:86%;width:auto;rotate:-18deg}
 @media(prefers-reduced-motion:reduce){.dms .str{animation:none!important}.rgs i{animation:none!important}}
+.opc .k{margin-bottom:6px}
 
 .bk2{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:90;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0000004d;color:#fff;font:500 16px/1 Montserrat,sans-serif;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1px #ffffff33}</style></head><body class="lk"><a class="bk2" href="index.html" aria-label="Барлық дизайндар">←</a><div id="op" role="button" tabindex="0" aria-label="Шақыруды ашу"><div class="wd"></div><div class="rgs"><i></i><i></i><i></i></div><div class="dw" id="dw"></div><div class="opc" id="optx"></div><div class="hint">Күйді тартыңыз</div></div><main id="inv"></main><script>const TH={"mode": "age", "amb": "none", "dur": 1700, "rev": 1100, "D": {"date": "2027-03-27", "time": "18:00", "venue": "«Алтын орда» мейрамханасы", "addr": "Алматы қаласы, Абай даңғылы, 100", "map": "", "wa": "", "photo": "", "prog": "17:00 — Қонақтарды қарсы алу\n18:00 — Той салтанатының басталуы\n21:00 — Торт және би кеші", "dc": ["#2a1a10", "#d9a85a", "#f3e6cf"], "hosts": "Балалары", "music": "0", "kind": "Мерейтойға шақыру", "env": "Мерейлі кешке шақыру", "greet": "Құрметті қонақтар!", "msg": "Сіздерді әкеміздің 60 жасқа толу мерейтойына арналған салтанатты кешке шақырамыз. Ақ батаңыз бен жылы лебізіңізді күтеміз!", "bye": "Келіңіздер, қуанышымызға ортақ болыңыздар!", "name": "Серік Әбдіұлы", "age": "60", "unit": "жас"}};
 /* kit: shared invitation builder; a design sets TH hooks and K section overrides */
