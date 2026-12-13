@@ -111,7 +111,13 @@ VIEWS.d = function (arg) {
   mountInvite($('pv'), doc, { mode: 'view' });
 };
 VIEWS.new = function (arg) {
-  var p = arg.split('/'), d = newDoc(p[0], p[1]);
+  var p = arg.split('/'), cat = p[1] || design(p[0]).cats[0], d = null;
+  /* reuse an untouched draft of the same design (a second tap or Back must not make a copy) */
+  for (var i = 0; i < DB.drafts.length; i++) {
+    var x = DB.drafts[i];
+    if (x.design === p[0] && x.cat === cat && !x.updated && !x.cid && !x.paidAt) { d = x; DB.drafts.splice(i, 1); break; }
+  }
+  if (!d) d = newDoc(p[0], cat);
   DB.drafts.unshift(d); save(true);
   location.replace('#/' + (p[2] === 'video' ? 'video/' : 'edit/') + d.id);
 };

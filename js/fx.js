@@ -42,7 +42,7 @@ function fxScrollX(el, to) {
   function st(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 300); k = 1 - Math.pow(1 - k, 3); el.scrollLeft = from + (to - from) * k; if (k < 1) requestAnimationFrame(st); }
   requestAnimationFrame(st);
 }
-function fxScan() { qa('.seg, .chips, .bt-in').forEach(fxInd); }
+function fxScan() { fxBarSync(); qa('.seg, .chips, .bt-in').forEach(fxInd); }
 var fxQ = 0;
 function fxSoon() { if (fxQ) return; fxQ = 1; (window.requestAnimationFrame || setTimeout)(function () { fxQ = 0; fxScan(); }, 16); }
 if (window.MutationObserver) new MutationObserver(fxSoon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -104,11 +104,46 @@ function fxMenu() {
 }
 window.addEventListener('hashchange', function () { var w = $('sbm'); if (w) { document.body.classList.remove('noscroll'); w.parentNode.removeChild(w); } });
 
-/* ---------- glass bottom tab bar (phones) ---------- */
-function fxBar() {
-  var cur = CUR ? CUR.name : 'home', n = DB.drafts.length;
+/* ---------- glass bottom tab bar (phones) ----------
+   The bar lives outside #app and is built once, so moving between pages only
+   moves the highlight (it slides) instead of redrawing the whole bar. */
+function fxBar() { return '<i class="bt-mark" hidden></i>'; }
+var FX_BT = null, FX_BTL = '';
+function fxBarBuild() {
   var it = [['#/', 'home', IC.home, T('Главная', 'Басты')], ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар')], ['#/prices', 'prices', IC.tag, T('Цены', 'Бағалар')], ['#/faq', 'faq', IC.help, T('Вопросы', 'Сұрақтар')]];
-  return '<nav class="bt" aria-label="' + T('Разделы', 'Бөлімдер') + '"><div class="bt-in">' + it.map(function (x) {
-    return '<a href="' + x[0] + '" aria-label="' + x[3] + '" class="' + (cur === x[1] ? 'on' : '') + '">' + x[2] + '<span>' + x[3] + '</span></a>';
-  }).join('') + '</div><a class="bt-my' + (cur === 'my' ? ' on' : '') + '" href="#/my" aria-label="' + T('Мои приглашения', 'Менің шақыруларым') + '">' + IC.mail + (n ? '<em>' + n + '</em>' : '') + '</a></nav>';
+  var n = document.createElement('nav'); n.className = 'bt'; n.id = 'bt'; n.setAttribute('aria-label', T('Разделы', 'Бөлімдер'));
+  n.innerHTML = '<div class="bt-in">' + it.map(function (x) {
+    return '<a href="' + x[0] + '" data-bt="' + x[1] + '">' + x[2] + '<span>' + x[3] + '</span></a>';
+  }).join('') + '</div><a class="bt-my" href="#/my" data-bt="my" aria-label="' + T('Мои приглашения', 'Менің шақыруларым') + '">' + IC.mail + '<em></em></a>';
+  document.body.appendChild(n); FX_BT = n; FX_BTL = LANG;
 }
+function fxBarSync() {
+  var want = !!document.querySelector('#app .bt-mark');
+  if (!want) { if (FX_BT) FX_BT.classList.add('off'); return; }
+  if (FX_BT && FX_BTL !== LANG) { FX_BT.parentNode.removeChild(FX_BT); FX_BT = null; }
+  if (!FX_BT) fxBarBuild();
+  FX_BT.classList.remove('off');
+  var cur = CUR ? CUR.name : 'home';
+  if (cur === 'c') cur = 'cat';
+  qa('[data-bt]', FX_BT).forEach(function (a) {
+    var on = a.getAttribute('data-bt') === cur;
+    if (a.classList.contains('on') !== on) a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  var em = FX_BT.querySelector('.bt-my em'), k = String(DB.drafts.length || '');
+  if (em.textContent !== k) { em.textContent = k; em.style.display = k ? '' : 'none'; }
+}
+/* hide while scrolling down, show again when scrolling up or near the bottom */
+(function () {
+  var y0 = window.pageYOffset || 0, tk = 0;
+  window.addEventListener('scroll', function () {
+    if (tk || !FX_BT) return; tk = 1;
+    (window.requestAnimationFrame || setTimeout)(function () {
+      tk = 0;
+      var y = window.pageYOffset || 0, d = y - y0, end = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+      if (Math.abs(d) < 8 && !end) return;
+      FX_BT.classList.toggle('hid', d > 0 && y > 120 && !end); y0 = y;
+    }, 16);
+  }, { passive: true });
+  window.addEventListener('hashchange', function () { if (FX_BT) FX_BT.classList.remove('hid'); y0 = 0; });
+})();
