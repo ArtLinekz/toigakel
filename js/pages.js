@@ -8,7 +8,7 @@ function shell(inner, opt) {
   opt = opt || {};
   return '<header class="hd"><a class="brand" href="#/" aria-label="toigakel">' + LOGO + '<span>toigakel</span></a>' +
     '<nav class="hn"><a href="#/" data-nav="home">' + T('Дизайны', 'Дизайндар') + '</a><a href="#/prices">' + T('Цены', 'Бағалар') + '</a><a href="#/my" data-nav="my">' + T('Мои приглашения', 'Менің шақыруларым') + '</a></nav>' +
-    '<div class="hr"><button class="lng" onclick="setLang(LANG===\'ru\'?\'kk\':\'ru\')" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
+    '<div class="hr">' +
     '<button class="ib menu" onclick="menuOpen()" aria-label="' + T('Меню', 'Мәзір') + '">' + IC.menu + '</button></div></header>' +
     '<main class="mn ' + (opt.cls || '') + '">' + inner + '</main>' + (opt.nofoot ? '' : footer()) + (opt.nobar ? '' : fxBar());
 }
@@ -20,7 +20,8 @@ function footer() {
     '<p class="mut sm">© ' + new Date().getFullYear() + ' toigakel · ' + T('Шрифты Google Fonts (OFL), музыка Wikimedia Commons', 'Қаріптер Google Fonts (OFL), әуендер Wikimedia Commons') + '</p></footer>';
 }
 function menuOpen() { fxMenu(); }
-function mount(html, opt) { $('app').innerHTML = shell(html, opt); window.scrollTo(0, 0); }
+var KEEP_Y = null;
+function mount(html, opt) { $('app').innerHTML = shell(html, opt); if (KEEP_Y === null) window.scrollTo(0, 0); }
 function price(dsOrDoc) { var ds = dsOrDoc.design ? design(dsOrDoc.design) : dsOrDoc; return SITE.price[ds.tier] || SITE.price.std; }
 
 /* ---------- home / catalog ---------- */
@@ -43,6 +44,35 @@ function gridHTML() {
 }
 /* soft category change: chip glides, grid fades out, new cards come in one by one */
 var CAT_T = 0;
+function kindNote() {
+  return HOME.kind === 'video' ? T('Выберите дизайн — из него получится короткое вертикальное видео с музыкой для WhatsApp и Instagram. Видео входит в цену приглашения.', 'Дизайн таңдаңыз — одан WhatsApp пен Instagram-ға арналған әуенді қысқа тік видео жасалады. Видео шақыру бағасына кіреді.') : T('Живая страница: конверт, музыка, обратный отсчёт, карта и ответы гостей.', 'Тірі бет: конверт, әуен, кері санақ, карта және қонақтардың жауабы.');
+}
+/* switch site / video in place: the pill glides, the note and the cards cross-fade */
+var KIND_T = 0;
+function kindPick(b) {
+  var k = b.getAttribute('data-k'), n = document.querySelector('.kind-n');
+  if (k === HOME.kind) return;
+  HOME.kind = k;
+  qa('.kind button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  gridSwap(0);
+  if (!n) return;
+  clearTimeout(KIND_T);
+  if (window.FX_RM) { n.innerHTML = kindNote(); return; }
+  n.classList.add('tx-out');
+  KIND_T = setTimeout(function () { n.innerHTML = kindNote(); n.classList.remove('tx-out'); }, 220);
+}
+function gridSwap(dir) {
+  var g = $('grid'); if (!g) return;
+  clearTimeout(CAT_T);
+  if (window.FX_RM) { g.innerHTML = gridHTML(); return; }
+  var c = dir > 0 ? 'g-l' : dir < 0 ? 'g-r' : 'g-u';
+  g.classList.remove('g-in', 'g-l', 'g-r', 'g-u'); g.classList.add('g-out', c);
+  CAT_T = setTimeout(function () {
+    g.innerHTML = gridHTML();
+    g.classList.remove('g-out'); void g.offsetWidth; g.classList.add('g-in');
+    CAT_T = setTimeout(function () { g.classList.remove('g-in', 'g-l', 'g-r', 'g-u'); }, 900);
+  }, 230);
+}
 function catPick(b, dir) {
   var c = b.getAttribute('data-c'), g = $('grid');
   if (c === (HOME.cat || '') && !dir) return;
@@ -50,15 +80,7 @@ function catPick(b, dir) {
   HOME.cat = c;
   qa('.chips button').forEach(function (x) { x.classList.toggle('on', x === b); });
   if (!g) return;
-  clearTimeout(CAT_T);
-  var rm = window.FX_RM;
-  if (rm) { g.innerHTML = gridHTML(); return; }
-  g.classList.remove('g-in', 'g-l', 'g-r'); g.classList.add('g-out', dir > 0 ? 'g-l' : 'g-r');
-  CAT_T = setTimeout(function () {
-    g.innerHTML = gridHTML();
-    g.classList.remove('g-out'); void g.offsetWidth; g.classList.add('g-in');
-    CAT_T = setTimeout(function () { g.classList.remove('g-in', 'g-l', 'g-r'); }, 900);
-  }, 230);
+  gridSwap(dir > 0 ? 1 : -1);
 }
 /* swipe the design grid left or right to change category */
 function catSwipe() {
@@ -85,7 +107,7 @@ VIEWS.home = function () {
     '<ul class="ticks"><li>' + IC.check + T('от ', '') + money(SITE.price.std) + T('', '-ден бастап') + '</li><li>' + IC.check + T('Kaspi', 'Kaspi') + '</li><li>' + IC.check + T('Казахский и русский', 'Қазақша және орысша') + '</li></ul></div>' +
     '<a class="phone" href="#/d/gulshoq/wedding" aria-label="' + T('Открыть пример', 'Үлгіні ашу') + '"><div class="phone-s"><div class="tsc">' + invHTML(hero, { mode: 'thumb', lang: hero.langs[0] }) + '</div></div></a></section>' +
     '<section class="cat" id="cat"><div class="seg kind"><button data-k="site" class="' + (HOME.kind === 'site' ? 'on' : '') + '">' + IC.site + T('Сайт-приглашение', 'Сайт-шақыру') + '</button><button data-k="video" class="' + (HOME.kind === 'video' ? 'on' : '') + '">' + IC.video + T('Видео-приглашение', 'Видео-шақыру') + '</button></div>' +
-    '<p class="mut kind-n">' + (HOME.kind === 'video' ? T('Выберите дизайн — из него получится короткое вертикальное видео с музыкой для WhatsApp и Instagram. Видео входит в цену приглашения.', 'Дизайн таңдаңыз — одан WhatsApp пен Instagram-ға арналған әуенді қысқа тік видео жасалады. Видео шақыру бағасына кіреді.') : T('Живая страница: конверт, музыка, обратный отсчёт, карта и ответы гостей.', 'Тірі бет: конверт, әуен, кері санақ, карта және қонақтардың жауабы.')) + '</p>' +
+    '<p class="mut kind-n">' + kindNote() + '</p>' +
     '<div class="chips" role="tablist"><button data-c="" class="' + (HOME.cat ? '' : 'on') + '">' + T('Все', 'Барлығы') + '</button>' + CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (HOME.cat === c.id ? 'on' : '') + '">' + esc(c[LANG === 'ru' ? 'ru' : 'kk']) + '</button>'; }).join('') + '</div>' +
     '<div class="grid" id="grid">' + gridHTML() + '</div></section>' +
     howHTML() + featHTML() + pricesHTML() +
@@ -94,7 +116,7 @@ VIEWS.home = function () {
   mount(h, { cls: 'home' });
   qa('.chips button').forEach(function (b) { b.onclick = function () { catPick(b); }; });
   catSwipe();
-  qa('.kind button').forEach(function (b) { b.onclick = function () { HOME.kind = b.getAttribute('data-k'); var y = window.pageYOffset; VIEWS.home(); window.scrollTo(0, y); }; });
+  qa('.kind button').forEach(function (b) { b.onclick = function () { kindPick(b); }; });
   if (!DB.lang && !(DB.seen & 2)) langAsk();
 };
 function langAsk() {

@@ -33,7 +33,6 @@ svg { display: inline-block; }
 .hn a { color: var(--c-ink); text-decoration: none; margin-right: 22px; font-weight: 600; font-size: 15px; }
 .hn a:hover { color: var(--c-acc); }
 .hr { margin-left: auto; display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; }
-.lng { border: 1px solid var(--c-line); background: var(--c-card); color: var(--c-ink); font: 700 12px/1 inherit; font-family: inherit; letter-spacing: .08em; padding: 10px 12px; border-radius: 30px; margin-right: 6px; cursor: pointer; min-height: 38px; }
 .ib { width: 44px; height: 44px; border: 0; background: transparent; color: var(--c-ink); border-radius: 50%; padding: 10px; cursor: pointer; -webkit-flex-shrink: 0; flex-shrink: 0; }
 .ib svg { width: 24px; height: 24px; }
 .ib:disabled { opacity: .3; }
@@ -524,3 +523,22 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 @-webkit-keyframes gCardR { from { opacity: 0; -webkit-transform: translateX(-12px); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes gCardR { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #grid, #grid.g-in > .card, .chips > .ind { -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important; } }
+
+/* no long-press preview, copy menu or text selection on the bars, the menu, chips and switches */
+.bt, .bt a, .rail, .rail a, .rail button, .chips button, .seg button { -webkit-touch-callout: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.bt img, .bt svg, .rail svg { pointer-events: none; }
+.bt-in.drg > .ind { box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(60,40,20,.18), 0 0 0 1px rgba(60,40,20,.06); }
+.bt-in > a span { -webkit-transition: color .3s ease; transition: color .3s ease; }
+/* site / video switch: the pill glides slowly, the note and the cards cross-fade */
+.seg.kind > .ind { -webkit-transition: -webkit-transform .55s cubic-bezier(.22,.8,.26,1), width .55s cubic-bezier(.22,.8,.26,1), opacity .25s; transition: transform .55s cubic-bezier(.22,.8,.26,1), width .55s cubic-bezier(.22,.8,.26,1), opacity .25s; }
+.seg.kind button { -webkit-transition: color .4s ease; transition: color .4s ease; }
+.kind-n { -webkit-transition: opacity .22s ease, -webkit-transform .35s cubic-bezier(.16,1,.3,1); transition: opacity .22s ease, transform .35s cubic-bezier(.16,1,.3,1); }
+.kind-n.tx-out { opacity: 0; -webkit-transform: translateY(4px); transform: translateY(4px); }
+#grid.g-out.g-u { -webkit-transform: translateY(8px); transform: translateY(8px); }
+#grid.g-in.g-u > .card { -webkit-animation-name: gCardU; animation-name: gCardU; }
+@-webkit-keyframes gCardU { from { opacity: 0; -webkit-transform: translateY(10px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes gCardU { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* language change in place: the text fades out and back in, the page does not move */
+#app.lg-out > *, .bt.lg-out > * { opacity: 0 !important; -webkit-transition: opacity .22s ease !important; transition: opacity .22s ease !important; }
+#app.lg-in > *, .bt.lg-in > * { -webkit-animation: pgIn .5s cubic-bezier(.16,1,.3,1) both; animation: pgIn .5s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .kind-n, .seg.kind > .ind { -webkit-transition: none; transition: none; } #app.lg-in > *, .bt.lg-in > * { -webkit-animation: none; animation: none; } }

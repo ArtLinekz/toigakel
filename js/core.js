@@ -31,7 +31,32 @@ function draft(id) { for (var i = 0; i < DB.drafts.length; i++) if (DB.drafts[i]
 /* ---------- language ---------- */
 var LANG = DB.lang || ((navigator.language || '').slice(0, 2) === 'ru' ? 'ru' : 'kk');
 function T(ru, kk) { return LANG === 'ru' ? ru : kk; }
-function setLang(l) { LANG = l; DB.lang = l; save(true); document.documentElement.lang = l === 'ru' ? 'ru' : 'kk'; route(); }
+/* change language in place: same page, same scroll, the text cross-fades (no reload, no jump to the top) */
+var LG_T = 0;
+function setLang(l) {
+  var app = $('app');
+  function draw() {
+    LANG = l; DB.lang = l; save(true); document.documentElement.lang = l === 'ru' ? 'ru' : 'kk';
+    var y = window.pageYOffset, r = CUR || parseRoute();
+    if (window.stopInvite) stopInvite();
+    closeSheet(true);
+    KEEP_Y = y;
+    try { (VIEWS[r.name] || VIEWS.nf)(r.arg, r); } finally { KEEP_Y = null; }
+    if (window.fitThumbs) fitThumbs();
+    if (window.fxBarSync) fxBarSync();
+    window.scrollTo(0, y);
+  }
+  clearTimeout(LG_T);
+  if (RT_RM || !app || !app.firstChild) { draw(); return; }
+  app.classList.remove('lg-in'); app.classList.add('lg-out');
+  if (window.FX_BT) FX_BT.classList.add('lg-out');
+  LG_T = setTimeout(function () {
+    draw();
+    app.classList.remove('lg-out'); void app.offsetWidth; app.classList.add('lg-in');
+    if (window.FX_BT) { FX_BT.classList.remove('lg-out'); FX_BT.classList.add('lg-in'); }
+    LG_T = setTimeout(function () { app.classList.remove('lg-in'); if (window.FX_BT) FX_BT.classList.remove('lg-in'); }, 520);
+  }, 220);
+}
 document.documentElement.lang = LANG === 'ru' ? 'ru' : 'kk';
 
 /* ---------- toast ---------- */

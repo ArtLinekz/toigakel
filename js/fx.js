@@ -124,6 +124,7 @@ function fxMenu() {
     var a = hv; hvSet(null);
     if (a) w._pick(a);
   }, { passive: false });
+  rail.addEventListener('touchcancel', function () { moved = false; hvSet(null); });
   w._pick = function (a) {
     var r = a.getAttribute('data-r');
     if (r) qa('.rl-b[data-r]', w).forEach(function (b) { var on = b === a; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -151,32 +152,51 @@ function fxBarBuild() {
   document.body.appendChild(n); FX_BT = n; FX_BTL = LANG;
   fxBarDrag(n.querySelector('.bt-in'));
 }
-/* drag the highlight with a finger along the bar; it follows the finger and settles on the nearest tab */
+/* drag the highlight with a finger along the bar: it glides after the finger
+   (eased every frame, so it never jitters), the tab under the finger lights up,
+   and the page changes only when the finger is lifted over a tab */
 function fxBarDrag(box) {
-  var x0 = 0, drag = false, w = 0, last = null;
+  var x0 = 0, drag = false, w = 0, last = null, tx = 0, cx = 0, ty = 0, raf = 0;
+  var RAF = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  var CAF = window.cancelAnimationFrame || clearTimeout;
   function tabs() { return qa('a[data-bt]', box); }
   function nearest(x) { var k = tabs(), best = null, d = 1e9; for (var i = 0; i < k.length; i++) { var c = k[i].offsetLeft + k[i].offsetWidth / 2, dd = Math.abs(c - x); if (dd < d) { d = dd; best = k[i]; } } return best; }
-  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; drag = false; last = null; }, { passive: true });
+  function put(x) { var ind = box._ind; ind.style.webkitTransform = ind.style.transform = 'translate(' + x.toFixed(1) + 'px,' + ty + 'px)'; }
+  function tick() {
+    raf = 0; if (!drag) return;
+    cx += (tx - cx) * (FX_RM ? 1 : 0.34);
+    if (Math.abs(tx - cx) < 0.3) cx = tx;
+    put(cx);
+    if (cx !== tx) raf = RAF(tick);
+  }
+  function hvSet(nb) { if (nb === last) return; if (last) last.classList.remove('hv'); last = nb; if (nb) nb.classList.add('hv'); }
+  function stop() { drag = false; if (raf) { CAF(raf); raf = 0; } box.classList.remove('drg'); }
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; drag = false; hvSet(null); }, { passive: true });
   box.addEventListener('touchmove', function (e) {
-    var ind = box._ind; if (!ind) return;
+    var ind = box._ind; if (!ind || e.touches.length !== 1) return;
     var t = e.touches[0];
-    if (!drag) { if (Math.abs(t.clientX - x0) < 8) return; drag = true; box.classList.add('drg'); w = ind.offsetWidth; }
+    if (!drag) {
+      if (Math.abs(t.clientX - x0) < 6) return;
+      drag = true; box.classList.add('drg'); w = ind.offsetWidth; ty = ind.offsetTop;
+      cx = ind.getBoundingClientRect().left - box.getBoundingClientRect().left;
+    }
     e.preventDefault();
     var r = box.getBoundingClientRect(), x = t.clientX - r.left;
-    var lx = Math.max(4, Math.min(box.clientWidth - w - 4, x - w / 2));
-    ind.style.webkitTransform = ind.style.transform = 'translate(' + lx + 'px,' + ind.offsetTop + 'px)';
-    var nb = nearest(x);
-    if (nb !== last) { if (last) last.classList.remove('hv'); last = nb; if (nb) nb.classList.add('hv'); }
+    tx = Math.max(4, Math.min(box.clientWidth - w - 4, x - w / 2));
+    if (!raf) raf = RAF(tick);
+    hvSet(nearest(x));
   }, { passive: false });
   box.addEventListener('touchend', function (e) {
     if (!drag) return; e.preventDefault();
-    drag = false; box.classList.remove('drg');
-    if (last) last.classList.remove('hv');
+    var a = last; stop(); hvSet(null);
     box._p = '';
-    if (last) { var h = last.getAttribute('href'); qa('a[data-bt]', box).forEach(function (a) { a.classList.toggle('on', a === last); }); fxSoon(); if (location.hash !== h && !(h === '#/' && (location.hash === '' || location.hash === '#'))) go(h); }
+    if (a) { var h = a.getAttribute('href'); qa('a[data-bt]', box).forEach(function (x) { x.classList.toggle('on', x === a); }); fxSoon(); if (location.hash !== h && !(h === '#/' && (location.hash === '' || location.hash === '#'))) go(h); }
     else fxSoon();
   }, { passive: false });
+  box.addEventListener('touchcancel', function () { if (!drag) return; stop(); hvSet(null); box._p = ''; fxSoon(); });
 }
+/* no long-press link preview or copy menu on the bars and the menu */
+document.addEventListener('contextmenu', function (e) { var t = e.target; if (t && t.closest && t.closest('.bt, .rail, .chips, .seg')) e.preventDefault(); });
 function fxBarSync() {
   var want = !!document.querySelector('#app .bt-mark');
   if (!want) { if (FX_BT) FX_BT.classList.add('off'); return; }
