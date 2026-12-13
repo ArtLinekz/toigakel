@@ -41,6 +41,41 @@ function gridHTML() {
       '<div class="dc-a"><a class="btn o s" href="#/d/' + ds.id + '/' + cat + '">' + IC.eye + T('Смотреть', 'Көру') + '</a><a class="btn s" href="#/new/' + ds.id + '/' + cat + (HOME.kind === 'video' ? '/video' : '') + '">' + T('Выбрать', 'Таңдау') + '</a></div></article>';
   }).join('');
 }
+/* soft category change: chip glides, grid fades out, new cards come in one by one */
+var CAT_T = 0;
+function catPick(b, dir) {
+  var c = b.getAttribute('data-c'), g = $('grid');
+  if (c === (HOME.cat || '') && !dir) return;
+  if (!dir) { var bs = qa('.chips button'), i0 = -1, i1 = -1; for (var i = 0; i < bs.length; i++) { if (bs[i].classList.contains('on')) i0 = i; if (bs[i] === b) i1 = i; } dir = i1 >= i0 ? 1 : -1; }
+  HOME.cat = c;
+  qa('.chips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  if (!g) return;
+  clearTimeout(CAT_T);
+  var rm = window.FX_RM;
+  if (rm) { g.innerHTML = gridHTML(); return; }
+  g.classList.remove('g-in', 'g-l', 'g-r'); g.classList.add('g-out', dir > 0 ? 'g-l' : 'g-r');
+  CAT_T = setTimeout(function () {
+    g.innerHTML = gridHTML();
+    g.classList.remove('g-out'); void g.offsetWidth; g.classList.add('g-in');
+    CAT_T = setTimeout(function () { g.classList.remove('g-in', 'g-l', 'g-r'); }, 900);
+  }, 230);
+}
+/* swipe the design grid left or right to change category */
+function catSwipe() {
+  var g = $('grid'); if (!g) return;
+  var x0 = 0, y0 = 0, t0 = 0, on = false;
+  g.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { on = false; return; } on = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  g.addEventListener('touchend', function (e) {
+    if (!on) return; on = false;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6 || Date.now() - t0 > 700) return;
+    var bs = qa('.chips button'), i = 0;
+    for (var k = 0; k < bs.length; k++) if (bs[k].classList.contains('on')) i = k;
+    var j = i + (dx < 0 ? 1 : -1);
+    if (j < 0 || j >= bs.length) return;
+    catPick(bs[j], dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
 VIEWS.home = function () {
   var hero = newDoc('gulshoq', 'wedding'); hero.langs = [LANG === 'ru' ? 'ru' : 'kk'];
   var h = '<section class="hero"><div class="hero-t"><p class="kick">' + T('Онлайн-приглашения на той', 'Тойға онлайн-шақыру') + '</p>' +
@@ -57,7 +92,8 @@ VIEWS.home = function () {
     '<section class="sec2"><h2>' + T('Частые вопросы', 'Жиі қойылатын сұрақтар') + '</h2>' + FAQS().slice(0, 4).map(faqItem).join('') + '<a class="btn o" href="#/faq">' + T('Все вопросы', 'Барлық сұрақ') + '</a></section>' +
     '<section class="cta"><h2>' + T('Готовы пригласить гостей?', 'Қонақтарды шақыруға дайынсыз ба?') + '</h2><p>' + T('Первое приглашение можно собрать за 5 минут и посмотреть бесплатно.', 'Алғашқы шақыруды 5 минутта жинап, тегін көріп шығуға болады.') + '</p><a class="btn light" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a></section>';
   mount(h, { cls: 'home' });
-  qa('.chips button').forEach(function (b) { b.onclick = function () { HOME.cat = b.getAttribute('data-c'); qa('.chips button').forEach(function (x) { x.classList.toggle('on', x === b); }); $('grid').innerHTML = gridHTML(); }; });
+  qa('.chips button').forEach(function (b) { b.onclick = function () { catPick(b); }; });
+  catSwipe();
   qa('.kind button').forEach(function (b) { b.onclick = function () { HOME.kind = b.getAttribute('data-k'); var y = window.pageYOffset; VIEWS.home(); window.scrollTo(0, y); }; });
   if (!DB.lang && !(DB.seen & 2)) langAsk();
 };

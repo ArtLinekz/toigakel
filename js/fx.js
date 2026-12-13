@@ -75,13 +75,13 @@ function fxMenu() {
   var n = DB.drafts.length, cur = CUR ? CUR.name : '';
   if (cur === 'c') cur = 'cat';
   var items = [
-    ['#/', 'home', IC.home, T('Главная', 'Басты бет')],
-    ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар')],
-    ['#/my', 'my', IC.mail, T('Мои приглашения', 'Менің шақыруларым'), n ? String(n) : ''],
-    ['#/prices', 'prices', IC.tag, T('Цены', 'Бағалар')],
-    ['#/faq', 'faq', IC.help, T('Вопросы и ответы', 'Сұрақ-жауап')],
-    ['#/about', 'about', IC.about, T('О нас', 'Біз туралы')],
-    ['#/contacts', 'contacts', IC.phone, T('Контакты', 'Байланыс')]
+    ['#/', 'home', IC.home, T('Главная', 'Басты бет'), '', T('Главная', 'Басты')],
+    ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар'), '', T('Дизайны', 'Дизайндар')],
+    ['#/my', 'my', IC.mail, T('Мои приглашения', 'Менің шақыруларым'), n ? String(n) : '', T('Мои', 'Менікі')],
+    ['#/prices', 'prices', IC.tag, T('Цены', 'Бағалар'), '', T('Цены', 'Бағалар')],
+    ['#/faq', 'faq', IC.help, T('Вопросы и ответы', 'Сұрақ-жауап'), '', T('Вопросы', 'Сұрақтар')],
+    ['#/about', 'about', IC.about, T('О нас', 'Біз туралы'), '', T('О нас', 'Біз туралы')],
+    ['#/contacts', 'contacts', IC.phone, T('Контакты', 'Байланыс'), '', T('Контакты', 'Байланыс')]
   ];
   var k = 0, st = function () { return ' style="-webkit-transition-delay:' + (k * 28) + 'ms;transition-delay:' + (k++ * 28) + 'ms"'; };
   var w = document.createElement('div');
@@ -90,7 +90,7 @@ function fxMenu() {
     '<button class="rl-b rl-x" data-x aria-label="' + T('Закрыть', 'Жабу') + '"' + st() + '>' + IC.x + '</button><i class="rl-sep"></i>' +
     items.map(function (x) {
       var on = cur === x[1];
-      return '<a href="' + x[0] + '" data-go class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + (on ? '<span class="rl-t">' + x[3] + '</span>' : '') + '</a>';
+      return '<a href="' + x[0] + '" data-go class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + (on ? '<span class="rl-t">' + x[5] + '</span>' : '') + '</a>';
     }).join('') +
     '<i class="rl-sep"></i><a class="rl-b rl-cta" href="#/cat" data-go aria-label="' + T('Создать приглашение', 'Шақыру жасау') + '"' + st() + '>' + IC.plus + '</a>' +
     '<button class="rl-b rl-lg" data-lg="' + (LANG === 'ru' ? 'kk' : 'ru') + '" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '"' + st() + '>' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
@@ -110,6 +110,20 @@ function fxMenu() {
     if (a) { e.preventDefault(); w._close(); var h = a.getAttribute('href'); setTimeout(function () { go(h); }, 60); return; }
     if (t.closest('[data-x]')) w._close();
   });
+  var rail = w.querySelector('.rail'), hv = null, moved = false, sy = 0;
+  function hvSet(el) { if (hv === el) return; if (hv) hv.classList.remove('hv'); hv = el; if (hv) hv.classList.add('hv'); }
+  rail.addEventListener('touchstart', function (e) { moved = false; sy = e.touches[0].clientY; }, { passive: true });
+  rail.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!moved && Math.abs(t.clientY - sy) < 8) return;
+    moved = true; e.preventDefault();
+    var el = document.elementFromPoint(t.clientX, t.clientY);
+    hvSet(el && el.closest ? el.closest('.rl-b[data-go]') : null);
+  }, { passive: false });
+  rail.addEventListener('touchend', function (e) {
+    if (!moved) return; e.preventDefault();
+    var a = hv; hvSet(null);
+    if (a) { w._close(); var h = a.getAttribute('href'); setTimeout(function () { go(h); }, 60); }
+  }, { passive: false });
   (window.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { w.classList.add('on'); }, 16); });
 }
 window.addEventListener('hashchange', function () { var w = $('sbm'); if (w && w._close) w._close(); });
@@ -126,6 +140,33 @@ function fxBarBuild() {
     return '<a href="' + x[0] + '" data-bt="' + x[1] + '">' + x[2] + '<span>' + x[3] + '</span></a>';
   }).join('') + '</div><a class="bt-my" href="#/my" data-bt="my" aria-label="' + T('Мои приглашения', 'Менің шақыруларым') + '">' + IC.mail + '<em></em></a>';
   document.body.appendChild(n); FX_BT = n; FX_BTL = LANG;
+  fxBarDrag(n.querySelector('.bt-in'));
+}
+/* drag the highlight with a finger along the bar; it follows the finger and settles on the nearest tab */
+function fxBarDrag(box) {
+  var x0 = 0, drag = false, w = 0, last = null;
+  function tabs() { return qa('a[data-bt]', box); }
+  function nearest(x) { var k = tabs(), best = null, d = 1e9; for (var i = 0; i < k.length; i++) { var c = k[i].offsetLeft + k[i].offsetWidth / 2, dd = Math.abs(c - x); if (dd < d) { d = dd; best = k[i]; } } return best; }
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; drag = false; last = null; }, { passive: true });
+  box.addEventListener('touchmove', function (e) {
+    var ind = box._ind; if (!ind) return;
+    var t = e.touches[0];
+    if (!drag) { if (Math.abs(t.clientX - x0) < 8) return; drag = true; box.classList.add('drg'); w = ind.offsetWidth; }
+    e.preventDefault();
+    var r = box.getBoundingClientRect(), x = t.clientX - r.left;
+    var lx = Math.max(4, Math.min(box.clientWidth - w - 4, x - w / 2));
+    ind.style.webkitTransform = ind.style.transform = 'translate(' + lx + 'px,' + ind.offsetTop + 'px)';
+    var nb = nearest(x);
+    if (nb !== last) { if (last) last.classList.remove('hv'); last = nb; if (nb) nb.classList.add('hv'); }
+  }, { passive: false });
+  box.addEventListener('touchend', function (e) {
+    if (!drag) return; e.preventDefault();
+    drag = false; box.classList.remove('drg');
+    if (last) last.classList.remove('hv');
+    box._p = '';
+    if (last) { var h = last.getAttribute('href'); qa('a[data-bt]', box).forEach(function (a) { a.classList.toggle('on', a === last); }); fxSoon(); if (location.hash !== h && !(h === '#/' && (location.hash === '' || location.hash === '#'))) go(h); }
+    else fxSoon();
+  }, { passive: false });
 }
 function fxBarSync() {
   var want = !!document.querySelector('#app .bt-mark');
