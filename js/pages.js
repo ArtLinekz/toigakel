@@ -97,6 +97,12 @@ function pricesHTML() {
       '<a class="btn o" target="_blank" rel="noopener" href="' + waLink(T('Здравствуйте! Хочу заказать приглашение «Сделайте за меня».', 'Сәлеметсіз бе! «Бізге тапсырыңыз» шақыруын тапсырыс бергім келеді.'), SITE.wa) + '">' + IC.wa + T('Написать', 'Жазу') + '</a>') + '</div></section>';
 }
 VIEWS.prices = function () { mount(pricesHTML()); };
+/* #/cat or #/cat/<category>: catalog scrolled into view */
+VIEWS.cat = function (c) {
+  HOME.cat = CATS.some(function (x) { return x.id === c; }) ? c : '';
+  VIEWS.home();
+  setTimeout(function () { var el = $('cat'); if (el) el.scrollIntoView(); }, 30);
+};
 
 /* ---------- design preview (demo) ---------- */
 VIEWS.d = function (arg) {

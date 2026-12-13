@@ -250,15 +250,15 @@
 
 .env { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80; background: var(--bg); display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-transition: opacity .8s ease, visibility .8s; transition: opacity .8s ease, visibility .8s; -webkit-perspective: 900px; perspective: 900px; text-align: center; }
 .env.gone { opacity: 0; visibility: hidden; }
-.env-card { position: relative; width: 320px; max-width: 86vw; height: 220px; background: var(--paper); border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
+.env-card { position: relative; width: 320px; max-width: 86vw; height: 250px; background: var(--paper); border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
 .env-card:before, .env-card:after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-style: solid; }
 .env-card:before { left: 0; border-width: 120px 0 0 160px; border-color: transparent transparent transparent var(--acc2); }
 .env-card:after { right: 0; border-width: 120px 160px 0 0; border-color: transparent var(--acc2) transparent transparent; }
 .env-flap { position: absolute; top: 0; left: 0; right: 0; height: 130px; background: var(--acc2); -webkit-clip-path: polygon(0 0, 100% 0, 50% 100%); clip-path: polygon(0 0, 100% 0, 50% 100%); -webkit-transform-origin: top; transform-origin: top; -webkit-transition: -webkit-transform .8s ease; transition: transform .8s ease; z-index: 3; -webkit-filter: brightness(.96); filter: brightness(.96); }
 .env.open .env-flap { -webkit-transform: rotateX(180deg); transform: rotateX(180deg); z-index: 1; }
-.env-body { position: absolute; left: 0; right: 0; top: 118px; z-index: 2; padding: 0 20px; }
-.env-t { position: absolute; left: 0; right: 0; top: -175px; margin: 0; font-family: var(--ft); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; color: var(--muted); }
-.env-n { font-family: var(--fs); font-size: 30px; color: var(--ink); line-height: 1.1; }
+.env-body { position: absolute; left: 0; right: 0; top: 178px; z-index: 2; padding: 0 20px; }
+.env-t { position: absolute; left: 0; right: 0; top: -235px; margin: 0; font-family: var(--ft); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; color: var(--muted); }
+.env-n { font-family: var(--fs); font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); line-height: 1.1; }
 .env-g { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .env-seal { position: absolute; left: 50%; top: 100px; width: 74px; height: 74px; margin-left: -37px; border-radius: 50%; border: 0; background: var(--acc); color: var(--paper); font-family: var(--fs); font-size: 22px; z-index: 4; box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 0 0 5px rgba(255,255,255,.18); cursor: pointer; -webkit-animation: pulse 2s ease-in-out infinite; animation: pulse 2s ease-in-out infinite; -webkit-transition: opacity .3s, -webkit-transform .3s; transition: opacity .3s, transform .3s; }
 @-webkit-keyframes pulse { 50% { -webkit-transform: scale(1.07); } }
@@ -269,3 +269,4 @@
 .env.open .env-card { -webkit-transition: -webkit-transform .9s ease .3s; transition: transform .9s ease .3s; -webkit-transform: translateY(30px) scale(.96); transform: translateY(30px) scale(.96); }
 
 @media (min-width: 700px) { .inv { max-width: 520px; margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,.12); } .m-thumb.inv { max-width: none; box-shadow: none; } }
+.inv .ibtn svg { display: inline-block; }

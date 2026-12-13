@@ -241,6 +241,7 @@ function parseRoute() {
   var gIdx = h.indexOf('#g='); var guest = '';
   if (h.indexOf('g=') === 0) { guest = sdec(h.slice(2)); h = ''; }
   if (gIdx > -1) { guest = sdec(h.slice(gIdx + 3)); h = h.slice(0, gIdx); }
+  if (h === 'cat') h = 'cat/';
   var p = h.split('/');
   // short guest links: /<slug>  or /?i=<id>
   var path = location.pathname.replace(/^\/+|\/+$/g, '');
