@@ -152,7 +152,7 @@ function coverHTML(doc, o) {
     case 'ring':
       h = fx + '<div class="cv-in">' + pre + ART.rings() + names + date + wd + '</div>' + hint; break;
     default: /* frame */
-      h = fx + '<div class="cv-in"><div class="wr">' + ART.wreath() + '<div class="wr-c">' + pre + names + '</div></div>' + date + wd + '</div>' + hint;
+      h = fx + '<div class="cv-in">' + pre + '<div class="wr">' + ART.wreath() + '<div class="wr-c">' + names + '</div></div>' + date + wd + '</div>' + hint;
   }
   return '<section class="cv" data-i="0">' + h + '</section>';
 }

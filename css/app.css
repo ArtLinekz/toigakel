@@ -345,3 +345,7 @@ body[data-view="video"] { background: #1A1613; color: #eee; }
 body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 
 @media (prefers-reduced-motion: reduce) { * { -webkit-animation-duration: .01ms !important; animation-duration: .01ms !important; -webkit-transition-duration: .01ms !important; transition-duration: .01ms !important; } }
+.frm label { display: block; font-size: 13px; font-weight: 700; color: var(--c-mut); margin-bottom: 12px; }
+.frm label input, .frm label textarea, .frm label select { margin-top: 5px; font-weight: 400; }
+.kol { margin: 14px 0 0; padding-left: 20px; font-size: 14px; color: var(--c-mut); }
+.kol li { display: list-item; margin: 0 0 6px; padding: 0; min-height: 0; }
