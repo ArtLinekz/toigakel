@@ -144,7 +144,7 @@ function coverHTML(doc, o) {
       h = fx + '<div class="cv-in"><div class="big" ' + (o.mode === 'edit' ? 'data-act="info" role="button"' : '') + '><span>' + String(d.getDate()).padStart(2, '0') + '</span><span>' + String(d.getMonth() + 1).padStart(2, '0') + '</span></div>' +
         '<div class="yr">' + d.getFullYear() + '</div>' + pre + names + wd + '</div>' + hint; break;
     case 'sky':
-      h = ART.stars(46, (doc.names.a || 'x').length * 13) + ART.crescent() + fx + '<div class="cv-in">' + pre + names + (doc.cat === 'besik' || doc.cat === 'tusau' || doc.cat === 'tugan' || doc.cat === 'sundet' ? ageEl : '') + date + wd + '</div>' + hint; break;
+      h = ART.stars(46, (doc.names.a || 'x').length * 13) + ART.crescent() + fx + '<div class="cv-in">' + pre + names + (age && (doc.cat === 'besik' || doc.cat === 'tusau' || doc.cat === 'tugan' || doc.cat === 'sundet') ? ageEl : '') + date + wd + '</div>' + hint; break;
     case 'kids':
       h = ART.cloud('c1') + ART.cloud('c2') + ART.balloons() + fx + '<div class="cv-in">' + pre + names + (age ? ageEl : '') + date + wd + '</div>' + hint; break;
     case 'age':
