@@ -93,8 +93,7 @@ function fxMenu() {
       return '<a href="' + x[0] + '" data-go data-r="' + x[1] + '" class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + '<span class="rl-t">' + x[5] + '</span></a>';
     }).join('') +
     '<i class="rl-sep"></i><a class="rl-b rl-cta" href="#/cat" data-go aria-label="' + T('Создать приглашение', 'Шақыру жасау') + '"' + st() + '>' + IC.plus + '<span class="rl-t">' + T('Создать', 'Жасау') + '</span></a>' +
-    '<div class="rl-row"' + st() + '><button class="rl-b rl-lg" data-lg="' + (LANG === 'ru' ? 'kk' : 'ru') + '" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
-    '<a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a></div></nav>';
+    '<div class="rl-row"' + st() + '><a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a></div></nav>';
   document.body.appendChild(w);
   document.body.classList.add('noscroll');
   w._close = function () {
@@ -104,8 +103,6 @@ function fxMenu() {
   };
   w.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
-    var lg = t.closest('[data-lg]');
-    if (lg) { w._close(); setLang(lg.getAttribute('data-lg')); return; }
     var a = t.closest('[data-go]');
     if (a) { e.preventDefault(); w._pick(a); return; }
     if (t.closest('[data-x]')) w._close();
