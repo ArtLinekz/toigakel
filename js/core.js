@@ -250,14 +250,28 @@ function parseRoute() {
   if (path && /^[A-Za-z0-9_-]{3,64}$/.test(path) && !/^(index\.html)$/.test(path)) return { name: 'i', arg: path, guest: guest };
   return { name: p[0] || 'home', arg: p.slice(1).join('/'), guest: guest };
 }
+/* soft page change: old page fades out, new one fades in; header and bottom bar stay */
+var RT_T = 0, RT_N = 0, RT_L = 0, RT_RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function routeDraw(r) {
+  var v = VIEWS[r.name] || VIEWS.nf, app = $('app');
+  document.body.setAttribute('data-view', r.name);
+  app.classList.remove('pg-out');
+  RT_L = Date.now();
+  v(r.arg, r);
+  if (!RT_N++ || RT_RM) return;
+  app.classList.remove('pg-in'); void app.offsetWidth; app.classList.add('pg-in');
+  clearTimeout(app._pgi); app._pgi = setTimeout(function () { app.classList.remove('pg-in'); }, 520);
+}
 function route() {
-  var r = parseRoute();
+  var r = parseRoute(), app = $('app');
   if (window.stopInvite) stopInvite();
   closeSheet(true);
   CUR = r;
-  var v = VIEWS[r.name] || VIEWS.nf;
-  document.body.setAttribute('data-view', r.name);
-  v(r.arg, r);
+  if (window.fxBarSync) fxBarSync();
+  clearTimeout(RT_T);
+  if (!RT_N || RT_RM || !app.firstChild || Date.now() - RT_L < 400) { routeDraw(r); return; }
+  app.classList.remove('pg-in'); app.classList.add('pg-out');
+  RT_T = setTimeout(function () { routeDraw(CUR); }, 170);
 }
 window.addEventListener('hashchange', route);
 

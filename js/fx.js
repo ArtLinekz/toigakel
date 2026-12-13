@@ -133,17 +133,4 @@ function fxBarSync() {
   var em = FX_BT.querySelector('.bt-my em'), k = String(DB.drafts.length || '');
   if (em.textContent !== k) { em.textContent = k; em.style.display = k ? '' : 'none'; }
 }
-/* hide while scrolling down, show again when scrolling up or near the bottom */
-(function () {
-  var y0 = window.pageYOffset || 0, tk = 0;
-  window.addEventListener('scroll', function () {
-    if (tk || !FX_BT) return; tk = 1;
-    (window.requestAnimationFrame || setTimeout)(function () {
-      tk = 0;
-      var y = window.pageYOffset || 0, d = y - y0, end = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
-      if (Math.abs(d) < 8 && !end) return;
-      FX_BT.classList.toggle('hid', d > 0 && y > 120 && !end); y0 = y;
-    }, 16);
-  }, { passive: true });
-  window.addEventListener('hashchange', function () { if (FX_BT) FX_BT.classList.remove('hid'); y0 = 0; });
-})();
+
