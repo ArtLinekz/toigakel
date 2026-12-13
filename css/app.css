@@ -441,3 +441,5 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 }
 
 .lcard .lnk { display: block; padding: 12px 14px; font-weight: 700; color: var(--c-ink); word-break: break-all; overflow-wrap: anywhere; }
+.lcard .row3 { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.lcard .row3 > :first-child { -webkit-flex-basis: calc(100% - 10px); flex-basis: calc(100% - 10px); margin-bottom: 10px; }
