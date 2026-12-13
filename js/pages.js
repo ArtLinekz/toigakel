@@ -10,7 +10,7 @@ function shell(inner, opt) {
     '<nav class="hn"><a href="#/" data-nav="home">' + T('Дизайны', 'Дизайндар') + '</a><a href="#/prices">' + T('Цены', 'Бағалар') + '</a><a href="#/my" data-nav="my">' + T('Мои приглашения', 'Менің шақыруларым') + '</a></nav>' +
     '<div class="hr"><button class="lng" onclick="setLang(LANG===\'ru\'?\'kk\':\'ru\')" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
     '<button class="ib menu" onclick="menuOpen()" aria-label="' + T('Меню', 'Мәзір') + '">' + IC.menu + '</button></div></header>' +
-    '<main class="mn ' + (opt.cls || '') + '">' + inner + '</main>' + (opt.nofoot ? '' : footer());
+    '<main class="mn ' + (opt.cls || '') + '">' + inner + '</main>' + (opt.nofoot ? '' : footer()) + (opt.nobar ? '' : fxBar());
 }
 function footer() {
   return '<footer class="ft"><div class="ftg"><div><a class="brand" href="#/">' + LOGO + '<span>toigakel</span></a><p class="mut">' + T('Онлайн-приглашения на той. Сделано в Казахстане.', 'Тойға онлайн-шақыру. Қазақстанда жасалған.') + '</p>' +
@@ -19,11 +19,7 @@ function footer() {
     '<div class="ftl"><a href="#/offer">' + T('Публичная оферта', 'Жария оферта') + '</a><a href="#/privacy">' + T('Конфиденциальность', 'Құпиялылық') + '</a><a href="#/refund">' + T('Возврат денег', 'Ақшаны қайтару') + '</a><a href="#/music">' + T('Лицензии музыки', 'Музыка лицензиялары') + '</a></div></div>' +
     '<p class="mut sm">© ' + new Date().getFullYear() + ' toigakel · ' + T('Шрифты Google Fonts (OFL), музыка Wikimedia Commons', 'Қаріптер Google Fonts (OFL), әуендер Wikimedia Commons') + '</p></footer>';
 }
-function menuOpen() {
-  var b = sheet('<div class="list big">' + [['#/', T('Дизайны', 'Дизайндар')], ['#/my', T('Мои приглашения', 'Менің шақыруларым')], ['#/prices', T('Цены', 'Бағалар')], ['#/faq', T('Вопросы и ответы', 'Сұрақ-жауап')], ['#/about', T('О нас', 'Біз туралы')], ['#/contacts', T('Контакты', 'Байланыс')]]
-    .map(function (x) { return '<a class="li" href="' + x[0] + '" data-x>' + x[1] + '</a>'; }).join('') + '</div>' +
-    '<div class="seg"><button class="' + (LANG === 'kk' ? 'on' : '') + '" onclick="setLang(\'kk\')">Қазақша</button><button class="' + (LANG === 'ru' ? 'on' : '') + '" onclick="setLang(\'ru\')">Русский</button></div>', { title: 'toigakel' });
-}
+function menuOpen() { fxMenu(); }
 function mount(html, opt) { $('app').innerHTML = shell(html, opt); window.scrollTo(0, 0); }
 function price(dsOrDoc) { var ds = dsOrDoc.design ? design(dsOrDoc.design) : dsOrDoc; return SITE.price[ds.tier] || SITE.price.std; }
 
@@ -46,13 +42,13 @@ function gridHTML() {
   }).join('');
 }
 VIEWS.home = function () {
-  var hero = newDoc('tungi', 'wedding'); hero.langs = [LANG === 'ru' ? 'ru' : 'kk'];
+  var hero = newDoc('gulshoq', 'wedding'); hero.langs = [LANG === 'ru' ? 'ru' : 'kk'];
   var h = '<section class="hero"><div class="hero-t"><p class="kick">' + T('Онлайн-приглашения на той', 'Тойға онлайн-шақыру') + '</p>' +
-    '<h1>' + T('Приглашение, которое хочется открыть', 'Ашқың келетін шақыру') + '</h1>' +
+    '<h1>' + T('Красивое онлайн-приглашение на ваш той', 'Тойыңызға әдемі онлайн-шақыру') + '</h1>' +
     '<p class="lead">' + T('Выберите дизайн, поменяйте текст прямо на телефоне и отправьте ссылку в WhatsApp. Ответы гостей приходят сразу.', 'Дизайнды таңдаңыз, мәтінді телефонда өзгертіңіз де, сілтемені WhatsApp-қа жіберіңіз. Қонақтардың жауабы бірден келеді.') + '</p>' +
-    '<div class="row2 hero-a"><a class="btn" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a><a class="btn o" href="#/d/tungi/wedding">' + IC.eye + T('Пример', 'Үлгі') + '</a></div>' +
+    '<div class="row2 hero-a"><a class="btn" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a><a class="btn o" href="#/d/gulshoq/wedding">' + IC.eye + T('Пример', 'Үлгі') + '</a></div>' +
     '<ul class="ticks"><li>' + IC.check + T('от ', '') + money(SITE.price.std) + T('', '-ден бастап') + '</li><li>' + IC.check + T('Kaspi', 'Kaspi') + '</li><li>' + IC.check + T('Казахский и русский', 'Қазақша және орысша') + '</li></ul></div>' +
-    '<a class="phone" href="#/d/tungi/wedding" aria-label="' + T('Открыть пример', 'Үлгіні ашу') + '"><div class="phone-s"><div class="tsc">' + invHTML(hero, { mode: 'thumb', lang: hero.langs[0] }) + '</div></div></a></section>' +
+    '<a class="phone" href="#/d/gulshoq/wedding" aria-label="' + T('Открыть пример', 'Үлгіні ашу') + '"><div class="phone-s"><div class="tsc">' + invHTML(hero, { mode: 'thumb', lang: hero.langs[0] }) + '</div></div></a></section>' +
     '<section class="cat" id="cat"><div class="seg kind"><button data-k="site" class="' + (HOME.kind === 'site' ? 'on' : '') + '">' + IC.site + T('Сайт-приглашение', 'Сайт-шақыру') + '</button><button data-k="video" class="' + (HOME.kind === 'video' ? 'on' : '') + '">' + IC.video + T('Видео-приглашение', 'Видео-шақыру') + '</button></div>' +
     '<p class="mut kind-n">' + (HOME.kind === 'video' ? T('Выберите дизайн — из него получится короткое вертикальное видео с музыкой для WhatsApp и Instagram. Видео входит в цену приглашения.', 'Дизайн таңдаңыз — одан WhatsApp пен Instagram-ға арналған әуенді қысқа тік видео жасалады. Видео шақыру бағасына кіреді.') : T('Живая страница: конверт, музыка, обратный отсчёт, карта и ответы гостей.', 'Тірі бет: конверт, әуен, кері санақ, карта және қонақтардың жауабы.')) + '</p>' +
     '<div class="chips" role="tablist"><button data-c="" class="' + (HOME.cat ? '' : 'on') + '">' + T('Все', 'Барлығы') + '</button>' + CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (HOME.cat === c.id ? 'on' : '') + '">' + esc(c[LANG === 'ru' ? 'ru' : 'kk']) + '</button>'; }).join('') + '</div>' +
@@ -328,10 +324,9 @@ VIEWS.done = function (id) {
   var d = draft(id); if (!d) { go('#/my'); return; }
   if (!d.cid && !d.demoPaid) { location.replace('#/pay/' + id); return; }
   var url = linkOf(d), msg = invText(d);
-  var h = '<div class="pg narrow"><div class="done-h">' + IC.check + '<h1>' + T('Приглашение готово', 'Шақыру дайын') + '</h1>' +
-    '<p class="mut">' + (d.status === 'check' ? T('Ссылка уже работает. Мы проверим оплату в течение дня.', 'Сілтеме қазір жұмыс істейді. Төлемді бір күн ішінде тексереміз.') : T('Отправьте ссылку гостям.', 'Сілтемені қонақтарға жіберіңіз.')) + '</p></div>' +
+  var h = '<div class="pg narrow">' + payOkHTML(d) +
     (d.cid ? '' : '<div class="card note">' + T('Предварительная версия: эта ссылка открывается только на вашем телефоне.', 'Алдын ала нұсқа: бұл сілтеме тек сіздің телефоныңызда ашылады.') + '</div>') +
-    '<div class="card link"><div class="lnk" id="lnk">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="row3">' +
+    '<div class="card link" id="lnkc"><div class="lnk" id="lnk">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="row3">' +
     '<button class="btn" onclick="copyText(\'' + esc(url) + '\')">' + IC.copy + T('Копировать', 'Көшіру') + '</button>' +
     '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(msg + '\n' + url)) + '">' + IC.wa + 'WhatsApp</a>' +
     '<a class="btn o" target="_blank" rel="noopener" href="' + esc(tgLink(url, msg)) + '">' + IC.tg + 'Telegram</a></div>' +
@@ -347,7 +342,24 @@ VIEWS.done = function (id) {
   $('gGo').onclick = function () { var u = gl(); if (u) window.open(waLink(msg + '\n' + u), '_blank'); };
   $('gCp').onclick = function () { var u = gl(); if (u) copyText(u); };
   if ($('slOk')) $('slOk').onclick = function () { slugSave(d); };
+  $('poDone').onclick = function () { var c = $('lnkc'); if (c) c.scrollIntoView({ behavior: FX_RM ? 'auto' : 'smooth', block: 'center' }); c.classList.remove('hl'); void c.offsetWidth; c.classList.add('hl'); };
 };
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function payOkHTML(d) {
+  var t = new Date(d.paidAt || Date.now()), num = String(d.slug || d.cid || d.id).toUpperCase();
+  var when = p2(t.getDate()) + '.' + p2(t.getMonth() + 1) + '.' + t.getFullYear() + ', ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
+  var chk = d.status === 'check';
+  var title = d.cid ? (chk ? T('Чек отправлен', 'Чек жіберілді') : T('Оплата прошла', 'Төлем өтті')) : T('Приглашение готово', 'Шақыру дайын');
+  var sub = chk ? T('Ссылка уже работает. Мы проверим оплату в течение дня.', 'Сілтеме қазір жұмыс істейді. Төлемді бір күн ішінде тексереміз.') : T('Осталось отправить ссылку гостям.', 'Енді сілтемені қонақтарға жіберсеңіз болды.');
+  return '<div class="pok"><div class="pok-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></div>' +
+    '<h1>' + title + '</h1><p>' + sub + '</p>' +
+    '<div class="pok-r"><div><span>' + T('Сумма', 'Сома') + '</span><b>' + money(d.price || price(d)) + '</b></div>' +
+    '<div><span>' + T('Дизайн', 'Дизайн') + '</span><b>' + esc(tx(design(d.design).n, LANG)) + '</b></div>' +
+    '<div><span>' + T('Дата', 'Күні') + '</span><b>' + when + '</b></div></div>' +
+    '<div class="pok-n"><span>' + T('Приглашение', 'Шақыру') + ' <b>' + esc(num) + '</b></span><button class="pok-cp" onclick="copyText(\'' + esc(num) + '\')">' + T('Копировать', 'Көшіру') + '</button></div>' +
+    '<button class="pok-d" id="poDone">' + T('Готово, к ссылке', 'Дайын, сілтемеге өту') + '</button>' +
+    '<p class="pok-a">' + IC.check + (chk ? T('Ссылка работает, оплата на проверке', 'Сілтеме жұмыс істейді, төлем тексерілуде') : T('Приглашение активно', 'Шақыру белсенді')) + '</p></div>';
+}
 function invText(d) {
   var l = d.langs[0], pre = tx((d.blocks[0] || {}).pre, l);
   return pre + ': ' + d.names.a + (d.names.b ? ' & ' + d.names.b : '') + ' · ' + fmtDate(d.date, l);
