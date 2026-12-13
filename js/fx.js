@@ -90,11 +90,11 @@ function fxMenu() {
     '<button class="rl-b rl-x" data-x aria-label="' + T('Закрыть', 'Жабу') + '"' + st() + '>' + IC.x + '</button><i class="rl-sep"></i>' +
     items.map(function (x) {
       var on = cur === x[1];
-      return '<a href="' + x[0] + '" data-go class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + (on ? '<span class="rl-t">' + x[5] + '</span>' : '') + '</a>';
+      return '<a href="' + x[0] + '" data-go data-r="' + x[1] + '" class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + '<span class="rl-t">' + x[5] + '</span></a>';
     }).join('') +
-    '<i class="rl-sep"></i><a class="rl-b rl-cta" href="#/cat" data-go aria-label="' + T('Создать приглашение', 'Шақыру жасау') + '"' + st() + '>' + IC.plus + '</a>' +
-    '<button class="rl-b rl-lg" data-lg="' + (LANG === 'ru' ? 'kk' : 'ru') + '" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '"' + st() + '>' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
-    '<a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp"' + st() + '>' + IC.wa + '</a></nav>';
+    '<i class="rl-sep"></i><a class="rl-b rl-cta" href="#/cat" data-go aria-label="' + T('Создать приглашение', 'Шақыру жасау') + '"' + st() + '>' + IC.plus + '<span class="rl-t">' + T('Создать', 'Жасау') + '</span></a>' +
+    '<div class="rl-row"' + st() + '><button class="rl-b rl-lg" data-lg="' + (LANG === 'ru' ? 'kk' : 'ru') + '" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
+    '<a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a></div></nav>';
   document.body.appendChild(w);
   document.body.classList.add('noscroll');
   w._close = function () {
@@ -107,7 +107,7 @@ function fxMenu() {
     var lg = t.closest('[data-lg]');
     if (lg) { w._close(); setLang(lg.getAttribute('data-lg')); return; }
     var a = t.closest('[data-go]');
-    if (a) { e.preventDefault(); w._close(); var h = a.getAttribute('href'); setTimeout(function () { go(h); }, 60); return; }
+    if (a) { e.preventDefault(); w._pick(a); return; }
     if (t.closest('[data-x]')) w._close();
   });
   var rail = w.querySelector('.rail'), hv = null, moved = false, sy = 0;
@@ -122,11 +122,20 @@ function fxMenu() {
   rail.addEventListener('touchend', function (e) {
     if (!moved) return; e.preventDefault();
     var a = hv; hvSet(null);
-    if (a) { w._close(); var h = a.getAttribute('href'); setTimeout(function () { go(h); }, 60); }
+    if (a) w._pick(a);
   }, { passive: false });
+  w._pick = function (a) {
+    var r = a.getAttribute('data-r');
+    if (r) qa('.rl-b[data-r]', w).forEach(function (b) { var on = b === a; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    go(a.getAttribute('href'));
+  };
+  w._sync = function () {
+    var c = CUR ? CUR.name : ''; if (c === 'c') c = 'cat';
+    qa('.rl-b[data-r]', w).forEach(function (b) { var on = b.getAttribute('data-r') === c; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); });
+  };
   (window.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { w.classList.add('on'); }, 16); });
 }
-window.addEventListener('hashchange', function () { var w = $('sbm'); if (w && w._close) w._close(); });
+window.addEventListener('hashchange', function () { var w = $('sbm'); if (w && w._sync) setTimeout(w._sync, 0); });
 
 /* ---------- glass bottom tab bar (phones) ----------
    The bar lives outside #app and is built once, so moving between pages only
