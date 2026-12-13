@@ -509,8 +509,8 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 .chips button { -webkit-transition: color .35s ease; transition: color .35s ease; }
 #grid { -webkit-transition: opacity .23s cubic-bezier(.4,0,1,1), -webkit-transform .23s cubic-bezier(.4,0,1,1); transition: opacity .23s cubic-bezier(.4,0,1,1), transform .23s cubic-bezier(.4,0,1,1); }
 #grid.g-out { opacity: 0; }
-#grid.g-out.g-l { -webkit-transform: translateX(-22px); transform: translateX(-22px); }
-#grid.g-out.g-r { -webkit-transform: translateX(22px); transform: translateX(22px); }
+#grid.g-out.g-l { -webkit-transform: translateX(-12px); transform: translateX(-12px); }
+#grid.g-out.g-r { -webkit-transform: translateX(12px); transform: translateX(12px); }
 #grid.g-in { -webkit-transition: none; transition: none; }
 #grid.g-in > .card { -webkit-animation: gCard .55s cubic-bezier(.16,1,.3,1) both; animation: gCard .55s cubic-bezier(.16,1,.3,1) both; }
 #grid.g-in.g-r > .card { -webkit-animation-name: gCardR; animation-name: gCardR; }
@@ -519,8 +519,8 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 #grid.g-in > .card:nth-child(4) { -webkit-animation-delay: .12s; animation-delay: .12s; }
 #grid.g-in > .card:nth-child(5) { -webkit-animation-delay: .16s; animation-delay: .16s; }
 #grid.g-in > .card:nth-child(n+6) { -webkit-animation-delay: .2s; animation-delay: .2s; }
-@-webkit-keyframes gCard { from { opacity: 0; -webkit-transform: translateX(22px); } to { opacity: 1; -webkit-transform: none; } }
-@keyframes gCard { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
-@-webkit-keyframes gCardR { from { opacity: 0; -webkit-transform: translateX(-22px); } to { opacity: 1; -webkit-transform: none; } }
-@keyframes gCardR { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+@-webkit-keyframes gCard { from { opacity: 0; -webkit-transform: translateX(12px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes gCard { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@-webkit-keyframes gCardR { from { opacity: 0; -webkit-transform: translateX(-12px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes gCardR { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #grid, #grid.g-in > .card, .chips > .ind { -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important; } }
