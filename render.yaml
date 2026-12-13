@@ -21,6 +21,15 @@ services:
       - path: /index.html
         name: Cache-Control
         value: public, max-age=0, must-revalidate
+      - path: /v1.html
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+      - path: /js/*
+        name: Cache-Control
+        value: public, max-age=300
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=300
       - path: /t/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
