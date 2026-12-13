@@ -73,36 +73,46 @@ function fxMenu() {
   closeSheet(true);
   var old = $('sbm'); if (old) old.parentNode.removeChild(old);
   var n = DB.drafts.length, cur = CUR ? CUR.name : '';
+  if (cur === 'c') cur = 'cat';
   var items = [
     ['#/', 'home', IC.home, T('Главная', 'Басты бет')],
-    ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар'), '31'],
+    ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар')],
     ['#/my', 'my', IC.mail, T('Мои приглашения', 'Менің шақыруларым'), n ? String(n) : ''],
     ['#/prices', 'prices', IC.tag, T('Цены', 'Бағалар')],
     ['#/faq', 'faq', IC.help, T('Вопросы и ответы', 'Сұрақ-жауап')],
     ['#/about', 'about', IC.about, T('О нас', 'Біз туралы')],
     ['#/contacts', 'contacts', IC.phone, T('Контакты', 'Байланыс')]
   ];
+  var k = 0, st = function () { return ' style="-webkit-transition-delay:' + (k * 28) + 'ms;transition-delay:' + (k++ * 28) + 'ms"'; };
   var w = document.createElement('div');
   w.className = 'sb-wrap'; w.id = 'sbm';
-  w.innerHTML = '<div class="sb-bg" data-x></div><nav class="sb" aria-label="' + T('Меню', 'Мәзір') + '">' +
-    '<div class="sb-h"><a class="brand" href="#/" data-x>' + LOGO + '<span>toigakel</span></a><button class="ib sb-x" data-x aria-label="' + T('Закрыть', 'Жабу') + '">' + IC.x + '</button></div>' +
-    '<div class="sb-l">' + items.map(function (x) {
-      return '<a href="' + x[0] + '" data-x class="' + (cur === x[1] ? 'on' : '') + '"><span class="sb-i">' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + '</span><span>' + x[3] + '</span></a>';
-    }).join('') + '</div>' +
-    '<a class="sb-cta" href="#/cat" data-x><span>' + T('Создать приглашение', 'Шақыру жасау') + '</span>' + IC.plus + '</a>' +
-    '<div class="sb-f"><div class="seg"><button class="' + (LANG === 'kk' ? 'on' : '') + '" data-lg="kk">Қазақша</button><button class="' + (LANG === 'ru' ? 'on' : '') + '" data-lg="ru">Русский</button></div>' +
-    '<a class="btn o s wide" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener">' + IC.wa + 'WhatsApp</a></div></nav>';
+  w.innerHTML = '<div class="sb-bg" data-x></div><nav class="rail" aria-label="' + T('Меню', 'Мәзір') + '">' +
+    '<button class="rl-b rl-x" data-x aria-label="' + T('Закрыть', 'Жабу') + '"' + st() + '>' + IC.x + '</button><i class="rl-sep"></i>' +
+    items.map(function (x) {
+      var on = cur === x[1];
+      return '<a href="' + x[0] + '" data-go class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + (on ? '<span class="rl-t">' + x[3] + '</span>' : '') + '</a>';
+    }).join('') +
+    '<i class="rl-sep"></i><a class="rl-b rl-cta" href="#/cat" data-go aria-label="' + T('Создать приглашение', 'Шақыру жасау') + '"' + st() + '>' + IC.plus + '</a>' +
+    '<button class="rl-b rl-lg" data-lg="' + (LANG === 'ru' ? 'kk' : 'ru') + '" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '"' + st() + '>' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
+    '<a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp"' + st() + '>' + IC.wa + '</a></nav>';
   document.body.appendChild(w);
   document.body.classList.add('noscroll');
-  var close = function () { w.classList.remove('on'); document.body.classList.remove('noscroll'); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 320); };
+  w._close = function () {
+    if (w._gone) return; w._gone = 1; w.id = '';
+    w.classList.remove('on'); document.body.classList.remove('noscroll');
+    setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 460);
+  };
   w.addEventListener('click', function (e) {
-    var lg = e.target.closest && e.target.closest('[data-lg]');
-    if (lg) { close(); setLang(lg.getAttribute('data-lg')); return; }
-    if (e.target.closest && e.target.closest('[data-x]')) close();
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    var lg = t.closest('[data-lg]');
+    if (lg) { w._close(); setLang(lg.getAttribute('data-lg')); return; }
+    var a = t.closest('[data-go]');
+    if (a) { e.preventDefault(); w._close(); var h = a.getAttribute('href'); setTimeout(function () { go(h); }, 60); return; }
+    if (t.closest('[data-x]')) w._close();
   });
-  setTimeout(function () { w.classList.add('on'); }, 10);
+  (window.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { w.classList.add('on'); }, 16); });
 }
-window.addEventListener('hashchange', function () { var w = $('sbm'); if (w) { document.body.classList.remove('noscroll'); w.parentNode.removeChild(w); } });
+window.addEventListener('hashchange', function () { var w = $('sbm'); if (w && w._close) w._close(); });
 
 /* ---------- glass bottom tab bar (phones) ----------
    The bar lives outside #app and is built once, so moving between pages only

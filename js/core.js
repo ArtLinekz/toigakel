@@ -251,6 +251,7 @@ function parseRoute() {
   return { name: p[0] || 'home', arg: p.slice(1).join('/'), guest: guest };
 }
 /* soft page change: old page fades out, new one fades in; header and bottom bar stay */
+var RT_TF = { home: 1, cat: 1, c: 1, prices: 1, faq: 1, my: 1, about: 1, contacts: 1, offer: 1, privacy: 1, refund: 1, music: 1, nf: 1, guests: 1, done: 1 };
 var RT_T = 0, RT_N = 0, RT_L = 0, RT_RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function routeDraw(r) {
   var v = VIEWS[r.name] || VIEWS.nf, app = $('app');
@@ -259,8 +260,8 @@ function routeDraw(r) {
   RT_L = Date.now();
   v(r.arg, r);
   if (!RT_N++ || RT_RM) return;
-  app.classList.remove('pg-in'); void app.offsetWidth; app.classList.add('pg-in');
-  clearTimeout(app._pgi); app._pgi = setTimeout(function () { app.classList.remove('pg-in'); }, 520);
+  app.classList.remove('pg-in'); app.classList.toggle('pg-tf', !!RT_TF[r.name]); void app.offsetWidth; app.classList.add('pg-in');
+  clearTimeout(app._pgi); app._pgi = setTimeout(function () { app.classList.remove('pg-in'); app.classList.remove('pg-tf'); }, 680);
 }
 function route() {
   var r = parseRoute(), app = $('app');
@@ -270,8 +271,9 @@ function route() {
   if (window.fxBarSync) fxBarSync();
   clearTimeout(RT_T);
   if (!RT_N || RT_RM || !app.firstChild || Date.now() - RT_L < 400) { routeDraw(r); return; }
-  app.classList.remove('pg-in'); app.classList.add('pg-out');
-  RT_T = setTimeout(function () { routeDraw(CUR); }, 170);
+  var prev = document.body.getAttribute('data-view');
+  app.classList.remove('pg-in'); app.classList.toggle('pg-tf', !!RT_TF[prev]); app.classList.add('pg-out');
+  RT_T = setTimeout(function () { routeDraw(CUR); }, 260);
 }
 window.addEventListener('hashchange', route);
 
