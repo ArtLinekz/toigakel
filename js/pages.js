@@ -326,7 +326,7 @@ VIEWS.done = function (id) {
   var url = linkOf(d), msg = invText(d);
   var h = '<div class="pg narrow">' + payOkHTML(d) +
     (d.cid ? '' : '<div class="card note">' + T('Предварительная версия: эта ссылка открывается только на вашем телефоне.', 'Алдын ала нұсқа: бұл сілтеме тек сіздің телефоныңызда ашылады.') + '</div>') +
-    '<div class="card link" id="lnkc"><div class="lnk" id="lnk">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="row3">' +
+    '<div class="card lcard" id="lnkc"><div class="lnk" id="lnk">' + esc(url.replace(/^https?:\/\//, '')) + '</div><div class="row3">' +
     '<button class="btn" onclick="copyText(\'' + esc(url) + '\')">' + IC.copy + T('Копировать', 'Көшіру') + '</button>' +
     '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(msg + '\n' + url)) + '">' + IC.wa + 'WhatsApp</a>' +
     '<a class="btn o" target="_blank" rel="noopener" href="' + esc(tgLink(url, msg)) + '">' + IC.tg + 'Telegram</a></div>' +

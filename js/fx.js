@@ -109,6 +109,6 @@ function fxBar() {
   var cur = CUR ? CUR.name : 'home', n = DB.drafts.length;
   var it = [['#/', 'home', IC.home, T('Главная', 'Басты')], ['#/cat', 'cat', IC.layers, T('Дизайны', 'Дизайндар')], ['#/prices', 'prices', IC.tag, T('Цены', 'Бағалар')], ['#/faq', 'faq', IC.help, T('Вопросы', 'Сұрақтар')]];
   return '<nav class="bt" aria-label="' + T('Разделы', 'Бөлімдер') + '"><div class="bt-in">' + it.map(function (x) {
-    return '<a href="' + x[0] + '" class="' + (cur === x[1] ? 'on' : '') + '">' + x[2] + '<span>' + x[3] + '</span></a>';
+    return '<a href="' + x[0] + '" aria-label="' + x[3] + '" class="' + (cur === x[1] ? 'on' : '') + '">' + x[2] + '<span>' + x[3] + '</span></a>';
   }).join('') + '</div><a class="bt-my' + (cur === 'my' ? ' on' : '') + '" href="#/my" aria-label="' + T('Мои приглашения', 'Менің шақыруларым') + '">' + IC.mail + (n ? '<em>' + n + '</em>' : '') + '</a></nav>';
 }

@@ -425,7 +425,7 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 .pok-d { display: block; width: 100%; margin-top: 12px; min-height: 54px; border: 0; border-radius: 30px; background: #fff; color: #1D1916; font: 800 17px/1 'Nunito', sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 .pok-a { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; margin: 12px 0 0 !important; color: #7BE39B !important; font-size: 14px !important; font-weight: 700; }
 .pok-a svg { width: 16px; height: 16px; margin-right: 6px; }
-.card.link.hl { -webkit-animation: hl 1.2s ease-out; animation: hl 1.2s ease-out; }
+.lcard.hl { -webkit-animation: hl 1.2s ease-out; animation: hl 1.2s ease-out; }
 @-webkit-keyframes pokIn { from { opacity: 0; -webkit-transform: translateY(16px) scale(.97); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes pokIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @-webkit-keyframes pokPop { from { -webkit-transform: scale(.3); opacity: 0; } to { -webkit-transform: none; opacity: 1; } }
@@ -437,5 +437,7 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 
 @media (prefers-reduced-motion: reduce) {
   .has-ind > .ind, .tg span, .tg span:after, .sb, .sb-bg { -webkit-transition: none !important; transition: none !important; }
-  .pok, .pok-c, .pok-c svg, .card.link.hl { -webkit-animation: none !important; animation: none !important; }
+  .pok, .pok-c, .pok-c svg, .lcard.hl { -webkit-animation: none !important; animation: none !important; }
 }
+
+.lcard .lnk { display: block; padding: 12px 14px; font-weight: 700; color: var(--c-ink); word-break: break-all; overflow-wrap: anywhere; }
