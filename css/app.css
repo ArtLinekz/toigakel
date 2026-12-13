@@ -20,7 +20,7 @@ svg { display: inline-block; }
 [hidden] { display: none !important; }
 
 /* icons inside UI */
-.btn svg, .ib svg, .li svg, .seg svg, .feat svg, .ticks svg, .price li svg, .edbar svg, .kind svg, .vid svg, .tiles svg, .back svg, .bt svg, .sb svg, .pok-a svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn svg, .ib svg, .li svg, .seg svg, .feat svg, .ticks svg, .price li svg, .edbar svg, .kind svg, .vid svg, .tiles svg, .back svg, .bt svg, .sb-i svg, .sb-cta svg, .pok-a svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* header */
 .hd { position: -webkit-sticky; position: sticky; top: 0; z-index: 40; display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); background: rgba(250,246,239,.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--c-line); }
