@@ -359,6 +359,8 @@ var CL = { list: null, busy: false, err: '' };
 function statusPill(d) {
   var tm = terms(d); if (tm && (d.status === 'paid' || d.status === 'check' || d.demoPaid) && Date.now() > tm.live) return '<span class="pill">' + T('Срок закончился', 'Мерзімі бітті') + '</span>';
   if (d.status === 'paid') return '<span class="pill ok">' + T('Опубликовано', 'Жарияланды') + '</span>';
+  if (d.status === 'wait') return '<span class="pill">' + T('Оплата проверяется', 'Төлем тексерілуде') + '</span>';
+  if (d.status === 'rejected') return '<span class="pill bad">' + T('Оплата не найдена', 'Төлем табылмады') + '</span>';
   if (d.status === 'check') return '<span class="pill ok">' + T('Работает · оплата проверяется', 'Жұмыс істейді · төлем тексерілуде') + '</span>';
   return '<span class="pill">' + T('Черновик', 'Жоба') + '</span>';
 }
@@ -470,7 +472,7 @@ function payStep(n) {
 }
 VIEWS.pay = function (id) {
   var d = draft(id); if (!d) { go('#/my'); return; }
-  if (d.cid && (d.status === 'paid' || d.status === 'check')) { location.replace('#/done/' + id); return; }
+  if ((d.cid || d.demoWait) && (d.status === 'paid' || d.status === 'check' || d.status === 'wait')) { location.replace('#/done/' + id); return; }
   var ds = design(d.design), sum = price(d), probs = payProblems(d), dt = pd(d.date);
   var h = '<div class="pg narrow"><a class="back" href="#/edit/' + id + '">' + IC.back + T('К редактору', 'Редакторға') + '</a><h1>' + T('Публикация', 'Жариялау') + '</h1>' +
     '<div class="psw" id="psw" data-s="1"><div class="psb"><span></span></div><ol><li><i>1</i>' + T('Оплата', 'Төлеу') + '</li><li><i>2</i>' + T('Чек', 'Чек') + '</li><li><i>3</i>' + T('Ссылка', 'Сілтеме') + '</li></ol></div>' +
@@ -514,12 +516,12 @@ VIEWS.pay = function (id) {
     });
   };
   $('chkB').onclick = function () { payDone(d, sum); };
-  if ($('demoPay')) $('demoPay').onclick = function () { d.demoPaid = true; d.paidAt = d.paidAt || Date.now(); d.price = sum; save(true); go('#/done/' + id); };
+  if ($('demoPay')) $('demoPay').onclick = function () { demoWait(d, sum); };
 };
 async function payDone(d, sum) {
   var e = $('kse'), b = $('chkB');
   if (!RC) { e.textContent = T('Загрузите чек', 'Чекті жүктеңіз'); return; }
-  if (!LIVE) { d.demoPaid = true; d.paidAt = d.paidAt || Date.now(); d.price = sum; save(true); go('#/done/' + d.id); return; }
+  if (!LIVE) { demoWait(d, sum); return; }
   b.disabled = true; e.textContent = T('Проверяем чек…', 'Чекті тексеріп жатырмыз…');
   var fail = function (m) { e.textContent = m; b.disabled = false; };
   var r = null;
@@ -536,13 +538,14 @@ async function payDone(d, sum) {
   try {
     e.textContent = T('Сохраняем приглашение…', 'Шақыруды сақтап жатырмыз…');
     await cloudSave(d);
-    var st = await rpc('claim_paid', { p_id: d.cid, p_pay: { m: 'qr', sender: 'Kaspi', chk: true, at: Date.now(), sum: sum, rc: { t: RC.t, d: RC.d, n: RC.n, no: r && r.no || null, auto: auto ? 1 : 0 } }, p_price: sum });
-    d.status = st || 'check'; d.paidAt = Date.now(); d.price = sum; save(true);
+    await rpc('send_check', { p_id: d.cid, p_pay: { m: 'qr', sender: 'Kaspi', chk: true, at: Date.now(), sum: sum, rc: { t: RC.t, d: RC.d, n: RC.n, no: r && r.no || null, auto: auto ? 1 : 0 } }, p_price: sum });
+    d.status = 'wait'; d.price = sum; save(true);
+    tgPing(d.cid);
     go('#/done/' + d.id);
   } catch (x) { fail(T('Не получилось отправить. Проверьте интернет и попробуйте ещё раз. Ошибка: ', 'Жіберілмеді. Интернетті тексеріп, қайта көріңіз. Қате: ') + x.message); }
 }
 function cloudData(d) {
-  var c = clone(d); delete c.status; delete c.cid; delete c.slug; delete c.demoPaid;
+  var c = clone(d); delete c.status; delete c.cid; delete c.slug; delete c.demoPaid; delete c.demoWait; delete c.waitAt;
   if (/^data:/.test(c.photos.cover || '') && c.photos.cover.length > 900000) c.photos.cover = '';
   c.photos.g = (c.photos.g || []).filter(function (p) { return !/^data:/.test(p) || p.length < 500000; }).slice(0, 8);
   return c;
@@ -561,9 +564,40 @@ function linkOf(d, g) {
   if (!d.cid) return location.origin + location.pathname + '#/see/' + d.id + (g ? '#g=' + encodeURIComponent(g) : '');
   return d.slug ? location.origin + '/' + d.slug + (g ? '#g=' + encodeURIComponent(g) : '') : location.origin + '/#i-' + d.cid + (g ? '&g=' + encodeURIComponent(g) : '');
 }
+/* waiting for the owner to confirm the payment in Telegram */
+function tgPing(cid) { try { fetch(SB.u + '/functions/v1/tg', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB.k }, body: JSON.stringify({ check: cid }) }).catch(function () {}); } catch (e) {} }
+function demoWait(d, sum) { d.demoWait = true; d.status = 'wait'; d.price = sum; d.waitAt = Date.now(); save(true); go('#/done/' + d.id); }
+var WAITT = null;
+function waitView(d) {
+  clearTimeout(WAITT);
+  var no = d.status === 'rejected';
+  var h = '<div class="pg narrow"><div class="wt' + (no ? ' no' : '') + '"><div class="wt-i">' + (no ? IC.x : '<span class="wt-sp"></span>') + '</div>' +
+    '<h1>' + (no ? T('Оплата не найдена', 'Төлем табылмады') : T('Проверяем оплату', 'Төлемді тексеріп жатырмыз')) + '</h1>' +
+    '<p>' + (no ? T('Если вы оплатили, напишите нам и приложите чек.', 'Төлеген болсаңыз, бізге жазып, чекті жіберіңіз.') : T('Ссылка откроется здесь сама, как только оплату подтвердят. Страницу можно закрыть.', 'Төлем расталған соң сілтеме осында өзі ашылады. Бетті жаба беруге болады.')) + '</p>' +
+    '<div class="pok-r"><div><span>' + T('Сумма', 'Сома') + '</span><b>' + money(d.price || price(d)) + '</b></div><div><span>' + T('Приглашение', 'Шақыру') + '</span><b>' + esc(invNo(d)) + '</b></div></div>' +
+    '<a class="btn wa wide" target="_blank" rel="noopener" href="' + esc(payWa(d, d.price || price(d))) + '">' + IC.wa + T('Написать в WhatsApp', 'WhatsApp-қа жазу') + '</a>' +
+    (no ? '<a class="btn o wide" href="#/pay/' + d.id + '" onclick="DB.drafts.forEach(function(x){if(x.id===\'' + d.id + '\'){x.status=\'draft\';}});save(true)">' + T('Загрузить чек ещё раз', 'Чекті қайта жүктеу') + '</a>' : '') + '</div>' +
+    (d.demoWait && !no ? '<div class="card note sm">' + T('Предварительная версия: через 6 секунд оплата «подтвердится», как после кнопки в Telegram.', 'Алдын ала нұсқа: 6 секундтан кейін Telegram-дағы батырма басылғандай төлем «расталады».') + '</div>' : '') + '</div>';
+  mount(h);
+  if (no) return;
+  var id = d.id;
+  var done = function () { d.status = 'paid'; d.paidAt = Date.now(); if (d.demoWait) d.demoPaid = true; save(true); if (CUR.name === 'done' && CUR.arg === id) { toast(T('Оплата подтверждена', 'Төлем расталды')); VIEWS.done(id); } };
+  if (d.demoWait) { WAITT = setTimeout(done, 6000); return; }
+  var poll = function () {
+    if (CUR.name !== 'done' || CUR.arg !== id) return;
+    api('/rest/v1/invites?select=status,paid_at&id=eq.' + d.cid).then(function (r) {
+      var st = r && r[0] && r[0].status;
+      if (st === 'paid') { d.paidAt = r[0].paid_at ? Date.parse(r[0].paid_at) : Date.now(); done(); return; }
+      if (st === 'rejected') { d.status = 'rejected'; save(true); waitView(d); return; }
+      WAITT = setTimeout(poll, 6000);
+    }).catch(function () { WAITT = setTimeout(poll, 10000); });
+  };
+  WAITT = setTimeout(poll, 4000);
+}
 VIEWS.done = function (id) {
   var d = draft(id); if (!d) { go('#/my'); return; }
-  if (!d.cid && !d.demoPaid) { location.replace('#/pay/' + id); return; }
+  if (!d.cid && !d.demoPaid && !d.demoWait) { location.replace('#/pay/' + id); return; }
+  if (d.status === 'wait' || d.status === 'rejected') { waitView(d); return; }
   var url = linkOf(d), msg = invText(d);
   var h = '<div class="pg narrow">' + payOkHTML(d) +
     (d.cid ? '' : '<div class="card note">' + T('Предварительная версия: эта ссылка открывается только на вашем телефоне.', 'Алдын ала нұсқа: бұл сілтеме тек сіздің телефоныңызда ашылады.') + '</div>') +
