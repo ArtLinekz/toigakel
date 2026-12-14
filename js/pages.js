@@ -377,19 +377,31 @@ VIEWS.my = function () {
       '<div class="my-a">' + (d.cid ? '<a class="btn s" href="#/done/' + d.id + '">' + IC.share + T('Ссылка', 'Сілтеме') + '</a><a class="btn o s" href="#/guests/' + d.id + '">' + IC.users + T('Ответы', 'Жауаптар') + '</a>' :
         '<a class="btn s" href="#/pay/' + d.id + '">' + T('Опубликовать', 'Жариялау') + '</a>') +
       '<a class="btn o s" href="#/edit/' + d.id + '">' + IC.edit + T('Изменить', 'Өзгерту') + '</a><a class="btn o s" href="#/video/' + d.id + '">' + IC.video + T('Видео', 'Видео') + '</a>' +
-      (d.cid ? '' : '<button class="btn o s danger" data-del="' + d.id + '" aria-label="' + T('Удалить', 'Өшіру') + '">' + IC.trash + '</button>') + '</div></div></article>';
+      '<button class="btn o s danger" data-del="' + d.id + '">' + IC.trash + T('Удалить', 'Өшіру') + '</button></div></div></article>';
   }).join('') + '</div>';
   if (LIVE && AUTH) h += '<div id="cloudL"></div>';
   h += '</div>';
   mount(h);
   qa('[data-del]').forEach(function (b) {
     b.onclick = function () {
-      var id = b.getAttribute('data-del');
-      confirmBox(T('Удалить черновик? Это нельзя отменить.', 'Жобаны өшіру керек пе? Мұны қайтару мүмкін емес.'), T('Удалить', 'Өшіру'), function () { DB.drafts = DB.drafts.filter(function (x) { return x.id !== id; }); save(true); VIEWS.my(); });
+      var id = b.getAttribute('data-del'), d = draft(id); if (!d) return;
+      var paid = d.demoPaid || /^(paid|check|wait)$/.test(d.status || '');
+      if (!paid) { delInvite(d, b); return; }   // unpaid: delete at once
+      confirmBox(T('Вы оплатили это приглашение. Точно удалить? Ссылка перестанет открываться у гостей, ответы гостей тоже удалятся. Это нельзя отменить.', 'Сіз бұл шақыру үшін төлем жасадыңыз. Шынымен өшіргіңіз келе ме? Сілтеме қонақтарда ашылмай қалады, қонақтардың жауаптары да өшеді. Мұны қайтару мүмкін емес.'), T('Да, удалить', 'Иә, өшіру'), function () { delInvite(d, b); });
     };
   });
   if (LIVE && AUTH) cloudList();
 };
+async function delInvite(d, b) {
+  if (b) b.disabled = true;
+  if (d.cid && LIVE) {
+    if (!AUTH) { if (b) b.disabled = false; login('#/my'); return; }
+    try { await rpc('delete_invite', { p_id: d.cid }); }
+    catch (e) { if (b) b.disabled = false; toast(T('Не удалось удалить: ', 'Өшіру мүмкін болмады: ') + e.message); return; }
+  }
+  DB.drafts = DB.drafts.filter(function (x) { return x.id !== d.id; }); save(true);
+  toast(T('Приглашение удалено', 'Шақыру өшірілді')); VIEWS.my();
+}
 async function cloudList() {
   var box = $('cloudL'); if (!box) return;
   try {
@@ -665,7 +677,12 @@ VIEWS.guests = async function (id) {
     var st = {}; try { (await rpc('my_stats') || []).forEach(function (s) { if (s.invite_id === d.cid) st = s; }); } catch (e) {}
     mount(head + guestsHTML(rows || [], st, d) + '</div>');
     var c = $('csv'); if (c) c.onclick = function () { csvDownload(rows || [], d); };
-  } catch (e) { mount(head + '<div class="card warn">' + esc(e.message) + '</div></div>'); }
+  } catch (e) {
+    var net = /load failed|failed to fetch|network/i.test(e.message || '');
+    mount(head + '<div class="card warn">' + (net ? T('Не удалось загрузить ответы. Проверьте интернет и попробуйте ещё раз.', 'Жауаптарды жүктеу мүмкін болмады. Интернетті тексеріп, қайта көріңіз.') : esc(e.message)) +
+      '<button class="btn o s" id="gRe">' + T('Повторить', 'Қайта көру') + '</button></div></div>');
+    var g = $('gRe'); if (g) g.onclick = function () { VIEWS.guests(id); };
+  }
 };
 function demoRows() {
   var n = Date.now();

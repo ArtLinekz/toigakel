@@ -250,6 +250,7 @@
 
 .env { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80; background: var(--bg); display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; -webkit-transition: opacity .8s ease, visibility .8s; transition: opacity .8s ease, visibility .8s; -webkit-perspective: 900px; perspective: 900px; text-align: center; }
 .env.gone { opacity: 0; visibility: hidden; }
+.env { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .env-card { position: relative; width: 320px; max-width: 86vw; height: 250px; background: var(--paper); border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
 .env-card:before, .env-card:after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-style: solid; }
 .env-card:before { left: 0; border-width: 120px 0 0 160px; border-color: transparent transparent transparent var(--acc2); }

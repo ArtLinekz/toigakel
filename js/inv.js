@@ -361,12 +361,15 @@ function mountInvite(root, doc, opt) {
       '<button class="env-seal" aria-label="' + esc(L.open) + '"><span>' + esc(ini[0]) + (ini[1] ? '&amp;' + esc(ini[1]) : '') + '</span></button>' +
       '<button class="env-btn">' + esc(L.open) + '</button></div>';
     host.appendChild(env);
-    var open = function () {
+    var opened = false, open = function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (opened) return; opened = true;
       env.classList.add('open'); start();
       INV.timers.push(setTimeout(function () { env.classList.add('gone'); }, 900));
       INV.timers.push(setTimeout(function () { if (env.parentNode) env.parentNode.removeChild(env); }, 1700));
     };
     env.querySelector('.env-seal').onclick = open; env.querySelector('.env-btn').onclick = open;
+    env.onclick = open;   // a tap anywhere on the screen opens it too
   } else if (doc.auto && !opt.noEnv) INV.timers.push(setTimeout(function () { autoScroll(opt.scroller); }, 2500));
   return inv;
 }

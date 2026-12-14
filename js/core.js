@@ -245,9 +245,14 @@ async function tok() {
 async function api(path, o) {
   o = o || {};
   var t = await tok();
-  var hd = Object.assign({ apikey: SB.k, 'Content-Type': 'application/json' }, o.headers || {});
+  var hd = Object.assign({ apikey: SB.k }, o.body ? { 'Content-Type': 'application/json' } : {}, o.headers || {});
   hd.Authorization = 'Bearer ' + (t || SB.k);
-  var r = await fetch(SB.u + path, { method: o.method || 'GET', headers: hd, body: o.body ? JSON.stringify(o.body) : undefined });
+  var go1 = function () { return fetch(SB.u + path, { method: o.method || 'GET', headers: hd, body: o.body ? JSON.stringify(o.body) : undefined }); };
+  var r;
+  try { r = await go1(); } catch (e) {   // Safari's "Load failed": the connection dropped; try once more
+    if ((o.method || 'GET') !== 'GET') throw e;
+    await new Promise(function (ok) { setTimeout(ok, 800); }); r = await go1();
+  }
   if (!r.ok) { var m = 'HTTP ' + r.status; try { var j = await r.json(); m = j.message || j.error_description || j.msg || m; } catch (e) {} throw new Error(m); }
   var tx = await r.text(); return tx ? JSON.parse(tx) : null;
 }
