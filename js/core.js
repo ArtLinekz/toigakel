@@ -316,10 +316,11 @@ function accSheet() {
 var CLOUD = function () { return LIVE && !!AUTH; };
 
 /* ---------- router ---------- */
-var VIEWS = {}, CUR = { name: '', arg: '' };
+var VIEWS = { i0: function () {} }, CUR = { name: '', arg: '' };
 function sdec(x) { try { return decodeURIComponent(x); } catch (e) { return x; } }
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function parseRoute() {
+  if (/^#i=/.test(location.hash)) { location.replace('/v1.html' + location.hash); return { name: 'i0', arg: '' }; }   // toigakel 1 links that carry the whole invitation
   var h = location.hash.replace(/^#\/?/, '');
   if (/^i-/.test(h)) {   // guest links of toigakel 1 style: #i-<id>&g=Name
     var ps = h.slice(2).split('&'), g0 = '';
