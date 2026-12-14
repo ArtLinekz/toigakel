@@ -201,7 +201,8 @@ function demoDoc(ds, cat) {
 }
 function demoList(cat) { return DESIGNS.filter(function (x) { return x.cats.indexOf(cat) > -1; }); }
 /* the demo page and its envelope move together when the client swipes */
-function demoEls() { var r = [], pv = $('pv'), env = document.querySelector('body > .env'); if (pv) r.push(pv); if (env) r.push(env); return r; }
+/* while the envelope is closed it covers the page, so only the envelope moves */
+function demoEls() { var pv = $('pv'), env = document.querySelector('body > .env:not(.open)'); return env ? [env] : pv ? [pv] : []; }
 function demoSet(els, x, op, tr) {
   els.forEach(function (el) {
     el.style.webkitTransition = el.style.transition = tr || 'none';
@@ -248,6 +249,8 @@ VIEWS.d = function (arg) {
     '<a class="btn" href="#/new/' + ds.id + '/' + cat + '">' + T('Выбрать', 'Таңдау') + '</a></div>';
   window.scrollTo(0, 0);
   DEMO.doc = doc;
+  /* the space behind the sliding page takes the design's own colour, so nothing flashes */
+  try { document.body.style.backgroundColor = getPal(doc).bg; } catch (e) {}
   var keep = DEMO.lang && doc.langs.indexOf(DEMO.lang) > -1 ? DEMO.lang : '', noEnv = !!DEMO.noEnv; DEMO.lang = ''; DEMO.noEnv = false;
   /* once the client has opened one envelope, the next designs open straight away */
   mountInvite($('pv'), doc, { mode: 'view', lang: keep || undefined, noEnv: noEnv });
@@ -303,7 +306,7 @@ function demoVideo() {
   var img = new Promise(function (ok) { if (!src) return ok(); var im = new Image(); im.onload = function () { VID.img = im; ok(); }; im.onerror = function () { ok(); }; im.src = src; });
   Promise.all([ready, img]).then(function () { if ($('vdemo')) vLoop(d, lang); });
 }
-window.addEventListener('hashchange', function () { var w = $('vdemo'); if (w) { cancelAnimationFrame(VID.raf); w.parentNode.removeChild(w); } });
+window.addEventListener('hashchange', function () { if (!/^#\/d\//.test(location.hash)) document.body.style.backgroundColor = ''; var w = $('vdemo'); if (w) { cancelAnimationFrame(VID.raf); w.parentNode.removeChild(w); } });
 VIEWS.new = function (arg) {
   var p = arg.split('/'), cat = p[1] || design(p[0]).cats[0], d = null;
   /* reuse an untouched draft of the same design (a second tap or Back must not make a copy) */
