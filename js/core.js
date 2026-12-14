@@ -125,6 +125,7 @@ var IC = {
   plus: svgI('<path d="M12 5v14M5 12h14"/>'),
   check: svgI('<path d="M5 12l5 5 9-10"/>'),
   copy: svgI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>'),
+  logout: svgI('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>'),
   users: svgI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.4 4.5 4"/>'),
   heart: svgI('<path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15.2 12 20 12 20z"/>'),
   edit: svgI('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>'),
@@ -287,19 +288,17 @@ function accAvatar(cls) {
   return '<span class="av ' + (cls || '') + '" style="background:' + ACC_C[h % ACC_C.length] + '" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + '</span>';
 }
 function accBtn() {
-  if (!LIVE) return '';
-  if (AUTH) return '<a class="av-b" href="#/my" aria-label="' + T('Мой аккаунт', 'Менің аккаунтым') + '">' + accAvatar() + '</a>';
-  return '<button class="inb" onclick="loginSheet()">' + (window.GIC || '') + '<span>' + T('Войти', 'Кіру') + '</span></button>';
+  if (!LIVE || AUTH) return '';
+  return '<button class="inb" onclick="login()" aria-label="' + T('Войти через Google', 'Google арқылы кіру') + '">' + (window.GIC || '') + '<span class="inb-l">' + T('Войти через Google', 'Google арқылы кіру') + '</span><span class="inb-s">' + T('Войти', 'Кіру') + '</span></button>';
 }
-function accPaint() { qa('.av-b').forEach(function (b) { b.innerHTML = accAvatar(); }); qa('.rl-acc .av').forEach(function (a) { a.outerHTML = accAvatar(); }); }
-function loginSheet(back) {
-  sheet('<div class="lgs"><h3>' + T('Вход в аккаунт', 'Аккаунтқа кіру') + '</h3><p class="mut">' + T('Приглашения сохранятся, даже если смените телефон, и вы увидите ответы гостей.', 'Телефон ауыссаңыз да шақырулар сақталады, қонақтардың жауабын да көресіз.') + '</p>' +
-    '<button class="btn gbtn wide" id="lgG">' + (window.GIC || '') + T('Войти через Google', 'Google арқылы кіру') + '</button>' +
-    (SITE.apple ? '<button class="btn abtn wide" id="lgA">' + AIC + T('Войти через Apple', 'Apple арқылы кіру') + '</button>' : '') + '</div>', { title: T('Вход', 'Кіру') });
-  var g = $('lgG'); if (g) g.onclick = function () { g.disabled = true; login(back || location.hash); };
-  var a = $('lgA'); if (a) a.onclick = function () { a.disabled = true; login(back || location.hash, 'apple'); };
+function accPaint() { qa('.rl-acc .av').forEach(function (a) { a.outerHTML = accAvatar(); }); qa('.rl-acc .rl-t').forEach(function (t) { t.textContent = (meName() || T('Аккаунт', 'Аккаунт')).split(' ')[0]; }); }
+function accSheet() {
+  sheet('<div class="acs">' + accAvatar('av-l') + '<b class="acs-n">' + esc(meName() || T('Аккаунт', 'Аккаунт')) + '</b>' +
+    (meMail() ? '<span class="acs-e">' + esc(meMail()) + '</span>' : '') +
+    '<p class="mut">' + T('Вы вошли через Google', 'Сіз Google арқылы кірдіңіз') + '</p>' +
+    '<button class="btn o wide" id="acOut">' + IC.logout + T('Выйти', 'Шығу') + '</button></div>', { title: T('Аккаунт', 'Аккаунт') });
+  var o = $('acOut'); if (o) o.onclick = function () { closeSheet(); logout(); toast(T('Вы вышли из аккаунта', 'Аккаунттан шықтыңыз')); };
 }
-var AIC = '<svg viewBox="0 0 24 24" aria-hidden="true" class="gic"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 6.9 1.2 9.2.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>';
 var CLOUD = function () { return LIVE && !!AUTH; };
 
 /* ---------- router ---------- */
