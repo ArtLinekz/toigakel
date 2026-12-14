@@ -25,27 +25,29 @@ function mount(html, opt) { $('app').innerHTML = shell(html, opt); if (KEEP_Y ==
 function price(dsOrDoc) { var ds = dsOrDoc.design ? design(dsOrDoc.design) : dsOrDoc; return SITE.price[ds.tier] || SITE.price.std; }
 
 /* ---------- home / catalog ---------- */
-var HOME = { cat: '', kind: 'site' };
+var HOME = { cat: '', kind: 'site', tier: '' };
 function cardThumb(ds, cat) {
   var d = newDoc(ds.id, cat); d.langs = [LANG === 'ru' ? 'ru' : 'kk'];
   return '<div class="thumb"><div class="tsc">' + invHTML(d, { mode: 'thumb', lang: d.langs[0] }) + '</div></div>';
 }
 function gridHTML() {
   var list = designsFor(HOME.cat);
-  if (!HOME.cat) list = list.slice().sort(function (a, b) { return (b.tier === 'vip') - (a.tier === 'vip'); });
+  if (HOME.tier) list = list.filter(function (ds) { return (ds.tier === 'vip' ? 'vip' : 'std') === HOME.tier; });
+  else if (!HOME.cat) list = list.slice().sort(function (a, b) { return (b.tier === 'vip') - (a.tier === 'vip'); });
+  if (!list.length) return '<p class="mut g-empty">' + (HOME.tier === 'vip' ? T('В этой категории пока нет VIP-дизайнов.', 'Бұл санатта әзірге VIP дизайн жоқ.') : T('В этой категории пока нет стандартных дизайнов.', 'Бұл санатта әзірге стандарт дизайн жоқ.')) + '</p>';
   return list.map(function (ds) {
     var cat = HOME.cat && ds.cats.indexOf(HOME.cat) > -1 ? HOME.cat : ds.cats[0];
     return '<article class="card dc">' +
       '<a class="dc-p" href="#/d/' + ds.id + '/' + cat + '" aria-label="' + T('Посмотреть', 'Көру') + ' ' + esc(tx(ds.n, LANG)) + '">' + cardThumb(ds, cat) +
-      (ds.tier === 'vip' ? '<span class="vip">VIP</span>' : '') + (HOME.kind === 'video' ? '<span class="vid">' + IC.video + '</span>' : '') + '</a>' +
-      '<div class="dc-b"><div><b>' + esc(tx(ds.n, LANG)) + '</b><small>' + esc(catName(cat, LANG)) + '</small></div><span class="pr">' + money(price(ds)) + '</span></div>' +
-      '<div class="dc-a"><a class="btn o s" href="#/d/' + ds.id + '/' + cat + '">' + IC.eye + T('Смотреть', 'Көру') + '</a><a class="btn s" href="#/new/' + ds.id + '/' + cat + (HOME.kind === 'video' ? '/video' : '') + '">' + T('Выбрать', 'Таңдау') + '</a></div></article>';
+      (ds.tier === 'vip' ? '<span class="vip">VIP</span>' : '') + (HOME.kind === 'video' ? '<span class="vid">' + IC.video + '</span>' : '') + '<span class="dc-eye">' + IC.eye + '</span></a>' +
+      '<div class="dc-b"><div><b>' + esc(tx(ds.n, LANG)) + '</b>' + (HOME.cat ? '' : '<small>' + esc(catName(cat, LANG)) + '</small>') + '</div><span class="pr">' + money(price(ds)) + '</span></div>' +
+      '<div class="dc-a"><a class="btn s" href="#/new/' + ds.id + '/' + cat + (HOME.kind === 'video' ? '/video' : '') + '">' + T('Выбрать', 'Таңдау') + '</a></div></article>';
   }).join('');
 }
 /* soft category change: chip glides, grid fades out, new cards come in one by one */
 var CAT_T = 0;
 function kindNote() {
-  return HOME.kind === 'video' ? T('Выберите дизайн — из него получится короткое вертикальное видео с музыкой для WhatsApp и Instagram. Видео входит в цену приглашения.', 'Дизайн таңдаңыз — одан WhatsApp пен Instagram-ға арналған әуенді қысқа тік видео жасалады. Видео шақыру бағасына кіреді.') : T('Живая страница: конверт, музыка, обратный отсчёт, карта и ответы гостей.', 'Тірі бет: конверт, әуен, кері санақ, карта және қонақтардың жауабы.');
+  return HOME.kind === 'video' ? T('Короткое видео с музыкой для WhatsApp и Instagram. Входит в цену.', 'WhatsApp пен Instagram-ға әуенді қысқа видео. Бағасына кіреді.') : '';
 }
 /* switch site / video in place: the pill glides, the note and the cards cross-fade */
 var KIND_T = 0;
@@ -73,6 +75,31 @@ function gridSwap(dir) {
     CAT_T = setTimeout(function () { g.classList.remove('g-in', 'g-l', 'g-r', 'g-u'); }, 900);
   }, 230);
 }
+function tierHTML() {
+  var b = function (k, t) { return '<button data-t="' + k + '" class="' + (HOME.tier === k ? 'on' : '') + '">' + t + '</button>'; };
+  return '<div class="seg tier">' + b('', T('Все', 'Барлығы')) + b('std', T('Стандарт', 'Стандарт') + '<span class="tp">' + money(SITE.price.std) + '</span>') + b('vip', 'VIP<span class="tp">' + money(SITE.price.vip) + '</span>') + '</div>';
+}
+/* from the price cards: open the catalog already filtered */
+function toCat(t) {
+  HOME.tier = t; var c = $('cat');
+  if (!c) { go('#/cat'); return; }
+  qa('.tier button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-t') === t); });
+  if (window.fxScan) fxScan();
+  gridSwap(0); c.scrollIntoView({ behavior: 'smooth' });
+}
+function tierPick(b) {
+  var k = b.getAttribute('data-t');
+  if (k === HOME.tier) return;
+  HOME.tier = k;
+  qa('.tier button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  gridSwap(0);
+}
+/* the switch and categories stick right under the header */
+function cbarTop() {
+  var h = document.querySelector('.hd');
+  if (h) document.documentElement.style.setProperty('--hdh', h.offsetHeight + 'px');
+}
+window.addEventListener('resize', cbarTop);
 function catPick(b, dir) {
   var c = b.getAttribute('data-c'), g = $('grid');
   if (c === (HOME.cat || '') && !dir) return;
@@ -100,23 +127,24 @@ function catSwipe() {
 }
 VIEWS.home = function () {
   var hero = newDoc('gulshoq', 'wedding'); hero.langs = [LANG === 'ru' ? 'ru' : 'kk'];
-  var h = '<section class="hero"><div class="hero-t"><p class="kick">' + T('Онлайн-приглашения на той', 'Тойға онлайн-шақыру') + '</p>' +
+  var h = '<section class="hero"><div class="hero-t">' +
     '<h1>' + T('Красивое онлайн-приглашение на ваш той', 'Тойыңызға әдемі онлайн-шақыру') + '</h1>' +
     '<p class="lead">' + T('Выберите дизайн, поменяйте текст прямо на телефоне и отправьте ссылку в WhatsApp. Ответы гостей приходят сразу.', 'Дизайнды таңдаңыз, мәтінді телефонда өзгертіңіз де, сілтемені WhatsApp-қа жіберіңіз. Қонақтардың жауабы бірден келеді.') + '</p>' +
     '<div class="row2 hero-a"><a class="btn" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a><a class="btn o" href="#/d/gulshoq/wedding">' + IC.eye + T('Пример', 'Үлгі') + '</a></div>' +
     '<ul class="ticks"><li>' + IC.check + T('от ', '') + money(SITE.price.std) + T('', '-ден бастап') + '</li><li>' + IC.check + T('Kaspi', 'Kaspi') + '</li><li>' + IC.check + T('Казахский и русский', 'Қазақша және орысша') + '</li></ul></div>' +
     '<a class="phone" href="#/d/gulshoq/wedding" aria-label="' + T('Открыть пример', 'Үлгіні ашу') + '"><div class="phone-s"><div class="tsc">' + invHTML(hero, { mode: 'thumb', lang: hero.langs[0] }) + '</div></div></a></section>' +
-    '<section class="cat" id="cat"><div class="seg kind"><button data-k="site" class="' + (HOME.kind === 'site' ? 'on' : '') + '">' + IC.site + T('Сайт-приглашение', 'Сайт-шақыру') + '</button><button data-k="video" class="' + (HOME.kind === 'video' ? 'on' : '') + '">' + IC.video + T('Видео-приглашение', 'Видео-шақыру') + '</button></div>' +
-    '<p class="mut kind-n">' + kindNote() + '</p>' +
-    '<div class="chips" role="tablist"><button data-c="" class="' + (HOME.cat ? '' : 'on') + '">' + T('Все', 'Барлығы') + '</button>' + CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (HOME.cat === c.id ? 'on' : '') + '">' + esc(c[LANG === 'ru' ? 'ru' : 'kk']) + '</button>'; }).join('') + '</div>' +
+    '<section class="cat" id="cat"><div class="cbar"><div class="seg kind"><button data-k="site" class="' + (HOME.kind === 'site' ? 'on' : '') + '">' + IC.site + T('Сайт-приглашение', 'Сайт-шақыру') + '</button><button data-k="video" class="' + (HOME.kind === 'video' ? 'on' : '') + '">' + IC.video + T('Видео-приглашение', 'Видео-шақыру') + '</button></div>' +
+    '<div class="chips" role="tablist"><button data-c="" class="' + (HOME.cat ? '' : 'on') + '">' + T('Все', 'Барлығы') + '</button>' + CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (HOME.cat === c.id ? 'on' : '') + '">' + esc(c[LANG === 'ru' ? 'ru' : 'kk']) + '</button>'; }).join('') + '</div></div>' +
+    '<p class="mut kind-n">' + kindNote() + '</p>' + tierHTML() +
     '<div class="grid" id="grid">' + gridHTML() + '</div></section>' +
     howHTML() + featHTML() + pricesHTML() +
-    '<section class="sec2"><h2>' + T('Частые вопросы', 'Жиі қойылатын сұрақтар') + '</h2>' + FAQS().slice(0, 4).map(faqItem).join('') + '<a class="btn o" href="#/faq">' + T('Все вопросы', 'Барлық сұрақ') + '</a></section>' +
-    '<section class="cta"><h2>' + T('Готовы пригласить гостей?', 'Қонақтарды шақыруға дайынсыз ба?') + '</h2><p>' + T('Первое приглашение можно собрать за 5 минут и посмотреть бесплатно.', 'Алғашқы шақыруды 5 минутта жинап, тегін көріп шығуға болады.') + '</p><a class="btn light" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a></section>';
+    '<section class="sec2"><h2>' + T('Частые вопросы', 'Жиі қойылатын сұрақтар') + '</h2>' + FAQS().slice(1, 5).map(faqItem).join('') + '<a class="btn o" href="#/faq">' + T('Все вопросы', 'Барлық сұрақ') + '</a></section>';
   mount(h, { cls: 'home' });
   qa('.chips button').forEach(function (b) { b.onclick = function () { catPick(b); }; });
   catSwipe();
   qa('.kind button').forEach(function (b) { b.onclick = function () { kindPick(b); }; });
+  qa('.tier button').forEach(function (b) { b.onclick = function () { tierPick(b); }; });
+  cbarTop();
   if (!DB.lang && !(DB.seen & 2)) langAsk();
 };
 function langAsk() {
@@ -145,8 +173,8 @@ function pricesHTML() {
   };
   var common = [T('Все разделы, конверт и музыка', 'Барлық бөлім, конверт пен әуен'), T('Ответы гостей и пожелания', 'Қонақ жауаптары мен тілектер'), T('Видео-приглашение', 'Видео-шақыру')];
   return '<section class="sec2" id="prices"><h2>' + T('Цены', 'Бағалар') + '</h2><p class="mut">' + T('Оплата один раз. Гостей без ограничений.', 'Төлем бір рет. Қонақ саны шексіз.') + '</p><div class="prices">' +
-    row(T('Стандарт', 'Стандарт'), money(SITE.price.std), common, '<a class="btn o" href="#cat" onclick="go(\'#/\');setTimeout(function(){var c=document.getElementById(\'cat\');c&&c.scrollIntoView()},50);return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a>') +
-    row('VIP', money(SITE.price.vip), [T('Премиум-дизайны с фото и анимацией', 'Фотосы мен анимациясы бар премиум дизайндар')].concat(common), '<a class="btn" href="#cat">' + T('Смотреть VIP', 'VIP көру') + '</a>', true) +
+    row(T('Стандарт', 'Стандарт'), money(SITE.price.std), common, '<a class="btn o" href="#/cat" onclick="toCat(\'std\');return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a>') +
+    row('VIP', money(SITE.price.vip), [T('Премиум-дизайны с фото и анимацией', 'Фотосы мен анимациясы бар премиум дизайндар'), T('Всё, что есть в Стандарте', 'Стандарттағының бәрі')], '<a class="btn" href="#/cat" onclick="toCat(\'vip\');return false">' + T('Смотреть VIP', 'VIP көру') + '</a>', true) +
     row(T('Сделайте за меня', 'Бізге тапсырыңыз'), money(SITE.price.pro), [T('Дизайнер соберёт приглашение по вашим данным', 'Дизайнер мәліметіңіз бойынша шақыруды өзі жасайды'), T('Правки в WhatsApp', 'Түзетулер WhatsApp арқылы'), T('Готово в течение дня', 'Бір күнде дайын')],
       '<a class="btn o" target="_blank" rel="noopener" href="' + waLink(T('Здравствуйте! Хочу заказать приглашение «Сделайте за меня».', 'Сәлеметсіз бе! «Бізге тапсырыңыз» шақыруын тапсырыс бергім келеді.'), SITE.wa) + '">' + IC.wa + T('Написать', 'Жазу') + '</a>') + '</div></section>';
 }

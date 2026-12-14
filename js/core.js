@@ -12,7 +12,7 @@ var SITE = {
   name: 'toigakel',
   wa: '77066106272',                       // WhatsApp for support
   kaspi: { owner: 'Ақжол Ж.', qr: 'https://qr.kaspi.kz/17224032603763181553284914131428617899212' },
-  price: { std: 990, vip: 1990, pro: 7990 },
+  price: { std: 1490, vip: 2490, pro: 7990 },
   keepDays: 180,                           // how long a paid invitation stays online
   legal: { name: '', bin: '', addr: '', email: '' }
 };
