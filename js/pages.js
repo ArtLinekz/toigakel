@@ -200,11 +200,37 @@ function demoDoc(ds, cat) {
   return doc;
 }
 function demoList(cat) { return DESIGNS.filter(function (x) { return x.cats.indexOf(cat) > -1; }); }
+/* the demo page and its envelope move together when the client swipes */
+function demoEls() { var r = [], pv = $('pv'), env = document.querySelector('body > .env'); if (pv) r.push(pv); if (env) r.push(env); return r; }
+function demoSet(els, x, op, tr) {
+  els.forEach(function (el) {
+    el.style.webkitTransition = el.style.transition = tr || 'none';
+    el.style.webkitTransform = el.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : '';
+    el.style.opacity = op == null ? '' : op;
+  });
+}
 function demoGo(step) {
+  if (DEMO.busy) return;
   var p = (CUR.arg || '').split('/'), ds = design(p[0]), cat = p[1] || ds.cats[0], list = demoList(cat), i = 0;
   list.forEach(function (x, j) { if (x.id === ds.id) i = j; });
   var n = list[(i + step + list.length) % list.length];
-  if (n && n.id !== ds.id) location.replace('#/d/' + n.id + '/' + cat);
+  if (!n || n.id === ds.id) return;
+  var hash = '#/d/' + n.id + '/' + cat, w = window.innerWidth || 375, dir = step > 0 ? 1 : -1;
+  if (RT_RM || !history.replaceState) { location.replace(hash); return; }
+  DEMO.busy = true; DEMO.lang = INV.lang; DEMO.noEnv = !document.querySelector('body > .env');
+  /* old design slides away and fades */
+  demoSet(demoEls(), -dir * w * 0.5, 0, 'transform .34s cubic-bezier(.4,0,.2,1), opacity .3s ease');
+  setTimeout(function () {
+    history.replaceState(history.state, '', hash);
+    CUR = parseRoute();
+    VIEWS.d(CUR.arg);
+    /* new design comes in from the other side, softly */
+    var els = demoEls();
+    demoSet(els, dir * w * 0.3, 0);
+    void document.body.offsetWidth;
+    demoSet(els, 0, 1, 'transform .55s cubic-bezier(.16,1,.3,1), opacity .45s ease');
+    setTimeout(function () { demoSet(demoEls(), 0, null); DEMO.busy = false; }, 600);
+  }, 300);
 }
 VIEWS.d = function (arg) {
   var p = arg.split('/'), ds = design(p[0]), cat = p[1] || ds.cats[0];
@@ -222,21 +248,40 @@ VIEWS.d = function (arg) {
     '<a class="btn" href="#/new/' + ds.id + '/' + cat + '">' + T('Выбрать', 'Таңдау') + '</a></div>';
   window.scrollTo(0, 0);
   DEMO.doc = doc;
-  mountInvite($('pv'), doc, { mode: 'view' });
+  var keep = DEMO.lang && doc.langs.indexOf(DEMO.lang) > -1 ? DEMO.lang : '', noEnv = !!DEMO.noEnv; DEMO.lang = ''; DEMO.noEnv = false;
+  /* once the client has opened one envelope, the next designs open straight away */
+  mountInvite($('pv'), doc, { mode: 'view', lang: keep || undefined, noEnv: noEnv });
 };
-var DEMO = { doc: null, x: 0, y: 0, ok: false };
-/* swipe left or right on the demo to move to the next design of the same event */
+var DEMO = { doc: null, x: 0, y: 0, ok: false, busy: false, lock: '', dx: 0, t: 0, lang: '', noEnv: false };
+/* swipe: the page follows the finger, and on release moves on to the next design or springs back */
 document.addEventListener('touchstart', function (e) {
-  DEMO.ok = false;
-  if (document.body.getAttribute('data-view') !== 'd' || !e.touches || e.touches.length !== 1 || $('vdemo')) return;
-  var t = e.target; if (t && t.closest && t.closest('.gal,.pvbar,.ltog,input,textarea,.sheet')) return;
-  DEMO.ok = true; DEMO.x = e.touches[0].clientX; DEMO.y = e.touches[0].clientY;
+  DEMO.ok = false; DEMO.lock = '';
+  if (DEMO.busy || document.body.getAttribute('data-view') !== 'd' || !e.touches || e.touches.length !== 1 || $('vdemo')) return;
+  var t = e.target; if (t && t.closest && t.closest('.gal,.pvbar,.ltog,.pvnav,input,textarea,.sheet')) return;
+  DEMO.ok = true; DEMO.x = e.touches[0].clientX; DEMO.y = e.touches[0].clientY; DEMO.t = Date.now(); DEMO.dx = 0;
 }, { passive: true });
-document.addEventListener('touchend', function (e) {
-  if (!DEMO.ok || !e.changedTouches) return; DEMO.ok = false;
-  var dx = e.changedTouches[0].clientX - DEMO.x, dy = e.changedTouches[0].clientY - DEMO.y;
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) demoGo(dx < 0 ? 1 : -1);
-}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  if (!DEMO.ok || !e.touches) return;
+  var dx = e.touches[0].clientX - DEMO.x, dy = e.touches[0].clientY - DEMO.y;
+  if (!DEMO.lock) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    DEMO.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (DEMO.lock === 'y') { DEMO.ok = false; return; }
+  }
+  e.preventDefault();
+  var w = window.innerWidth || 375;
+  DEMO.dx = dx;
+  demoSet(demoEls(), dx * 0.85, 1 - Math.min(0.45, Math.abs(dx) / w * 0.7));
+}, { passive: false });
+function demoEnd() {
+  if (!DEMO.ok) return; DEMO.ok = false;
+  if (DEMO.lock !== 'x') return;
+  var dx = DEMO.dx, v = Math.abs(dx) / Math.max(1, Date.now() - DEMO.t), w = window.innerWidth || 375;
+  if (Math.abs(dx) > w * 0.22 || (Math.abs(dx) > 40 && v > 0.45)) demoGo(dx < 0 ? 1 : -1);
+  else demoSet(demoEls(), 0, 1, 'transform .45s cubic-bezier(.16,1,.3,1), opacity .35s ease');
+}
+document.addEventListener('touchend', demoEnd, { passive: true });
+document.addEventListener('touchcancel', demoEnd, { passive: true });
 /* the 15 second video of this demo, played in a window over the page */
 function demoVideo() {
   var d = DEMO.doc; if (!d || $('vdemo')) return;
