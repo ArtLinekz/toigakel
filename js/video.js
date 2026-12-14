@@ -93,16 +93,20 @@ VIEWS.video = function (id) {
   try { if (document.fonts && document.fonts.load) ready = Promise.all(fonts.map(function (f) { return document.fonts.load('40px "' + f + '"', d.names.a + 'әіңғүұқөһ'); })).catch(function () {}); } catch (e) {}
   var src = d.photos.cover;
   var loadImg = new Promise(function (ok) { if (!src) return ok(); var im = new Image(); im.onload = function () { VID.img = im; ok(); }; im.onerror = function () { ok(); }; im.src = src; });
-  Promise.all([ready, loadImg]).then(function () {
-    var loop = function (now) { if (!$('vc')) return; var t = ((now - t0) / 1000) % VDUR; if (!VID.rec || VID.rec.state !== 'recording') vFrame(ctx, d, t, lang); VID.raf = requestAnimationFrame(loop); };
-    VID.raf = requestAnimationFrame(loop);
-  });
+  Promise.all([ready, loadImg]).then(function () { vLoop(d, lang); });
   $('vPng').onclick = function () {
     var cc = document.createElement('canvas'); cc.width = VW; cc.height = VH; vFrame(cc.getContext('2d'), d, 4, lang);
     cc.toBlob(function (b) { saveBlob(b, 'shakyru-' + (slugify(d.names.a) || 'toi') + '.png'); }, 'image/png');
   };
   $('vRec').onclick = function () { vRecord(d, lang); };
 };
+function vLoop(d, lang) {
+  var c = $('vc'); if (!c) return;
+  var ctx = c.getContext('2d'), t0 = performance.now();
+  cancelAnimationFrame(VID.raf);
+  var loop = function (now) { if (!$('vc')) return; var t = ((now - t0) / 1000) % VDUR; if (!VID.rec || VID.rec.state !== 'recording') vFrame(ctx, d, t, lang); VID.raf = requestAnimationFrame(loop); };
+  VID.raf = requestAnimationFrame(loop);
+}
 function saveBlob(b, name) {
   var f = null; try { f = new File([b], name, { type: b.type }); } catch (e) {}
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'toigakel' }).catch(function () {}); return; }
@@ -118,6 +122,7 @@ function vRecord(d, lang) {
       var au = new Audio(); au.crossOrigin = 'anonymous'; au.src = url; VID.au = au;
       var AC = window.AudioContext || window.webkitAudioContext;
       VID.ctxA = VID.ctxA || new AC();
+      if (VID.ctxA.resume) VID.ctxA.resume().catch(function () {});
       var srcN = VID.ctxA.createMediaElementSource(au), dest = VID.ctxA.createMediaStreamDestination();
       srcN.connect(dest); srcN.connect(VID.ctxA.destination);
       dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
@@ -133,10 +138,19 @@ function vRecord(d, lang) {
     btn.disabled = false;
     var type = rec.mimeType || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm', b = new Blob(chunks, { type: type });
     var name = 'shakyru-' + (slugify(d.names.a) || 'toi') + '.' + ext, u = URL.createObjectURL(b);
-    $('vOut').innerHTML = '<div class="card"><video src="' + u + '" controls playsinline class="vres"></video><button class="btn wide" id="vSave">' + IC.share + T('Сохранить или отправить', 'Сақтау не жіберу') + '</button>' +
+    // poster: iPhone does not paint the first frame of a recorded video until it plays
+    var poster = '';
+    try { var pc = document.createElement('canvas'); pc.width = VW / 2; pc.height = VH / 2; var px = pc.getContext('2d'); px.scale(0.5, 0.5); vFrame(px, d, 4, lang); poster = pc.toDataURL('image/jpeg', 0.8); } catch (e) {}
+    if (b.size < 20000) { msg.textContent = T('Видео не записалось. Попробуйте ещё раз или скачайте картинку.', 'Видео жазылмады. Қайта байқап көріңіз немесе суретті жүктеңіз.'); vLoop(d, lang); return; }
+    $('vOut').innerHTML = '<div class="card vcard"><video src="' + u + '"' + (poster ? ' poster="' + poster + '"' : '') + ' controls playsinline webkit-playsinline preload="metadata" class="vres"></video><button class="btn wide" id="vSave">' + IC.share + T('Сохранить или отправить', 'Сақтау не жіберу') + '</button>' +
       (ext === 'webm' ? '<p class="mut sm">' + T('Формат WebM. Если телефон не открывает, отправьте как файл.', 'WebM форматы. Телефон ашпаса, файл ретінде жіберіңіз.') + '</p>' : '') + '</div>';
     $('vSave').onclick = function () { saveBlob(b, name); };
+    var vv = document.querySelector('#vOut video');
+    if (vv) vv.addEventListener('error', function () {
+      msg.textContent = T('Этот браузер не показывает видео, но его можно сохранить кнопкой ниже.', 'Бұл браузер видеоны көрсетпейді, бірақ төмендегі батырмамен сақтауға болады.');
+    });
     msg.textContent = T('Готово!', 'Дайын!');
+    vLoop(d, lang);
   };
   var t0 = performance.now();
   rec.start(500); msg.textContent = T('Записываем… 15 сек', 'Жазып жатырмыз… 15 сек');
