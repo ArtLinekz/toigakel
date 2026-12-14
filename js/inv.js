@@ -100,7 +100,7 @@ var ART = (function () {
 /* ---------- small builders ---------- */
 function E(o, path, val, cls, tag, ph) {   // editable text
   tag = tag || 'div';
-  if (o.mode === 'edit') return '<' + tag + ' class="' + cls + ' ed" data-e="' + path + '" contenteditable="true" spellcheck="false" data-ph="' + esc(ph || '…') + '">' + nl2br(val) + '</' + tag + '>';
+  if (o.mode === 'edit') return '<' + tag + ' class="' + cls + ' ed" data-e="' + path + '" role="button" tabindex="0" data-pl="' + esc(ph || '…') + '">' + nl2br(val) + '</' + tag + '>';
   if (!val) return '';
   return '<' + tag + ' class="' + cls + '">' + nl2br(val) + '</' + tag + '>';
 }

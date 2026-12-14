@@ -39,23 +39,22 @@ function change(fn, keepScroll) { snap(); fn(ED.doc); edStore(); snap(); edRende
 VIEWS.edit = function (id) {
   var d = draft(id);
   if (!d) { go('#/'); return; }
-  ED.doc = d; ED.lang = d.langs[0] || 'kk'; ED.undo = []; ED.redo = []; ED.last = JSON.stringify(d);
+  ED.doc = d; ED.lang = d.langs[0] || 'kk'; ED.undo = []; ED.redo = []; ED.last = JSON.stringify(d); ED.sel = null;
   var ds = design(d.design);
   $('app').innerHTML =
     '<div class="edw">' +
     '<header class="edh"><button class="ib" onclick="go(\'#/my\')" aria-label="' + T('Назад', 'Артқа') + '">' + IC.back + '</button>' +
     '<div class="edt"><b>' + esc(tx(ds.n, LANG)) + '</b><small>' + esc(catName(d.cat, LANG)) + ' · ' + esc(T('черновик сохраняется сам', 'өзі сақталады')) + '</small></div>' +
     '<button class="ib" id="edU" onclick="histGo(true)" aria-label="' + T('Отменить', 'Болдырмау') + '" disabled>' + IC.undo + '</button>' +
-    '<button class="ib" id="edR" onclick="histGo(false)" aria-label="' + T('Повторить', 'Қайтару') + '" disabled>' + IC.redo + '</button></header>' +
+    '<button class="ib" id="edR" onclick="histGo(false)" aria-label="' + T('Повторить', 'Қайтару') + '" disabled>' + IC.redo + '</button>' +
+    '<button class="ib" onclick="go(\'#/see/' + d.id + '\')" aria-label="' + T('Просмотр', 'Көру') + '">' + IC.eye + '</button>' +
+    '<button class="btn s edpub" onclick="go(\'#/pay/' + d.id + '\')">' + T('Опубликовать', 'Жариялау') + '</button></header>' +
     '<div class="edtip" id="edTip">' + T('Нажмите на любой текст или фото, чтобы изменить', 'Кез келген мәтінді немесе фотоны басып өзгертіңіз') + '</div>' +
     '<div class="edc" id="edC"></div>' +
     '<nav class="edbar" id="edBar">' + [
-      ['info', IC.info, T('Данные', 'Мәлімет')], ['secs', IC.layers, T('Разделы', 'Бөлімдер')], ['music', IC.music, T('Музыка', 'Музыка')],
-      ['photo', IC.photo, T('Фото', 'Фото')], ['pal', IC.palette, T('Цвет', 'Түс')], ['font', IC.text, T('Шрифт', 'Қаріп')],
-      ['env', IC.mail, T('Конверт', 'Конверт')], ['auto', IC.down, T('Автолистание', 'Өзі жылжу')], ['lang', IC.globe, T('Языки', 'Тілдер')], ['design', IC.brush, T('Дизайн', 'Дизайн')]
-    ].map(function (x) { return '<button data-tool="' + x[0] + '">' + x[1] + '<span>' + x[2] + '</span></button>'; }).join('') + '</nav>' +
-    '<footer class="edf"><button class="btn o" onclick="go(\'#/see/' + d.id + '\')">' + IC.eye + T('Просмотр', 'Көру') + '</button>' +
-    '<button class="btn" onclick="go(\'#/pay/' + d.id + '\')">' + T('Опубликовать', 'Жариялау') + '</button></footer></div>';
+      ['info', IC.text, T('Текст', 'Мәтін')], ['photo', IC.photo, T('Фото', 'Фото')], ['music', IC.music, T('Музыка', 'Музыка')],
+      ['pal', IC.palette, T('Цвет', 'Түс')], ['more', IC.menu, T('Ещё', 'Тағы')]
+    ].map(function (x) { return '<button data-tool="' + x[0] + '">' + x[1] + '<span>' + x[2] + '</span></button>'; }).join('') + '</nav></div>';
   edRender(false);
   var C = $('edC');
   C.addEventListener('input', function (e) {
@@ -91,12 +90,19 @@ VIEWS.edit = function (id) {
       else { var j = +pg.getAttribute('data-j'); change(function (d) { d.blocks[i].items.splice(j, 1); }); }
       return;
     }
+    var sec = t.closest('section.sec');
+    if (sec) edSel(+sec.getAttribute('data-i'));
+    var te = t.closest('[data-e]'); if (te) { edText(te); return; }
     if (t.closest('.opt,.send,.ibtn')) e.preventDefault();
+  });
+  C.addEventListener('keydown', function (e) {
+    var te = e.target.closest && e.target.closest('[data-e]');
+    if (te && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); edText(te); }
   });
   $('edBar').onclick = function (e) {
     var b = e.target.closest('[data-tool]'); if (!b) return;
     var k = b.getAttribute('data-tool');
-    ({ info: toolInfo, secs: toolSecs, music: toolMusic, photo: toolPhoto, pal: toolPal, font: toolFont, env: toolEnv, auto: toolAuto, lang: toolLang, design: toolDesign })[k]();
+    ({ info: toolInfo, secs: toolSecs, music: toolMusic, photo: toolPhoto, pal: toolPal, font: toolFont, env: toolEnv, auto: toolAuto, lang: toolLang, design: toolDesign, more: toolMore })[k]();
   };
   if (DB.seen & 1) $('edTip').style.display = 'none'; else { DB.seen |= 1; save(); setTimeout(function () { var t = $('edTip'); if (t) t.classList.add('fade'); }, 6000); }
 };
@@ -105,17 +111,57 @@ function edRender(keep) {
   var y = keep ? C.scrollTop : 0;
   mountInvite(C, ED.doc, { mode: 'edit', lang: ED.lang });
   if (keep) C.scrollTop = y;
+  if (ED.sel != null) edSel(ED.sel);
   edBtns();
 }
 function secAct(a, i) {
   change(function (d) {
     var b = d.blocks;
-    if (a === 'up' && i > 1) { var t = b[i - 1]; b[i - 1] = b[i]; b[i] = t; }
-    if (a === 'dn' && i < b.length - 1) { var t2 = b[i + 1]; b[i + 1] = b[i]; b[i] = t2; }
+    if (a === 'up' && i > 1) { var t = b[i - 1]; b[i - 1] = b[i]; b[i] = t; ED.sel = i - 1; }
+    if (a === 'dn' && i < b.length - 1) { var t2 = b[i + 1]; b[i + 1] = b[i]; b[i] = t2; ED.sel = i + 1; }
+    if (a === 'del') ED.sel = null;
     if (a === 'hide') b[i].hidden = !b[i].hidden;
     if (a === 'del') b.splice(i, 1);
   });
   if (a === 'hide') toast(ED.doc.blocks[i] && ED.doc.blocks[i].hidden ? T('Раздел скрыт от гостей', 'Бөлім қонақтардан жасырылды') : T('Раздел снова виден', 'Бөлім қайта көрінеді'));
+}
+
+/* ---------- one section selected: only it shows its buttons ---------- */
+function edSel(i) {
+  ED.sel = i;
+  var C = $('edC'); if (!C) return;
+  Array.prototype.forEach.call(C.querySelectorAll('section.sec'), function (x) { x.classList.toggle('sel', +x.getAttribute('data-i') === i); });
+}
+/* ---------- text: edit in a plain field, not inside the decorative lettering ---------- */
+function edText(el) {
+  var path = el.getAttribute('data-e'), v = getPath(ED.doc, path);
+  if (v && typeof v === 'object') v = v[ED.lang] || '';
+  v = v == null ? '' : String(v);
+  var one = /^names\.|\.time$|\.pre$|\.place$|\.title$/.test(path) && v.indexOf('\n') < 0;
+  var sec = el.closest('section.sec'), bl = sec ? ED.doc.blocks[+sec.getAttribute('data-i')] : null;
+  var title = bl && BLK[bl.t] ? tx(BLK[bl.t].n, LANG) : (/^names\./.test(path) ? T('Имя', 'Есім') : T('Текст', 'Мәтін'));
+  var b = sheet('<form class="frm" id="edTx">' +
+    (one ? '<input name="v" maxlength="120" autocomplete="off" value="' + esc(v) + '">' : '<textarea name="v" rows="5" maxlength="1200">' + esc(v) + '</textarea>') +
+    '<button class="btn wide" type="submit">' + T('Сохранить', 'Сақтау') + '</button></form>', { title: title });
+  var f = b.querySelector('#edTx'), inp = f.v;
+  setTimeout(function () { try { inp.focus(); var n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {} }, 320);
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var nv = inp.value.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '');
+    if (one) nv = nv.replace(/\n/g, ' ');
+    closeSheet(true);
+    if (nv !== v) change(function (d) { setText(d, path, nv, ED.lang); });
+  };
+}
+function toolMore() {
+  var it = [['secs', IC.layers, T('Разделы', 'Бөлімдер')], ['font', IC.text, T('Шрифт', 'Қаріп')], ['env', IC.mail, T('Конверт', 'Конверт')],
+    ['auto', IC.down, T('Автолистание', 'Өзі жылжу')], ['lang', IC.globe, T('Языки', 'Тілдер')], ['design', IC.brush, T('Сменить дизайн', 'Дизайнды ауыстыру')], ['info', IC.info, T('Основные данные', 'Негізгі мәлімет')]];
+  var b = sheet('<div class="moregrid">' + it.map(function (x) { return '<button data-m="' + x[0] + '">' + x[1] + '<span>' + x[2] + '</span></button>'; }).join('') + '</div>', { title: T('Ещё', 'Тағы') });
+  b.onclick = function (e) {
+    var m = e.target.closest && e.target.closest('[data-m]'); if (!m) return;
+    var k = m.getAttribute('data-m');
+    ({ secs: toolSecs, font: toolFont, env: toolEnv, auto: toolAuto, lang: toolLang, design: toolDesign, info: toolInfo })[k]();
+  };
 }
 
 /* ---------- photos ---------- */

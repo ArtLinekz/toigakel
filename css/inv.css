@@ -214,10 +214,10 @@
 @media (prefers-reduced-motion: reduce) { .rv .si { opacity: 1; -webkit-transform: none; transform: none; } .fx, .cv-hint span { display: none; } .cv-bg { -webkit-animation: none; animation: none; } }
 
 /* ---------- edit mode ---------- */
-.m-edit .ed { outline: 1px dashed transparent; outline-offset: 4px; border-radius: 4px; cursor: text; -webkit-user-select: text; user-select: text; min-width: 40px; }
+.m-edit .ed { outline: 1px dashed rgba(127,127,127,.35); outline-offset: 4px; border-radius: 4px; cursor: pointer; min-width: 40px; }
 .m-edit .ed:hover { outline-color: var(--acc); }
 .m-edit .ed:focus { outline: 2px solid var(--acc); background: rgba(127,127,127,.08); }
-.m-edit .ed:empty:before { content: attr(data-ph); color: var(--muted); opacity: .6; }
+.m-edit .ed:empty:before { content: attr(data-pl); color: var(--muted); opacity: .6; }
 .m-edit span.ed { display: inline-block; }
 .m-edit .cv-names .nm { display: block; }
 .m-edit [data-act] { cursor: pointer; }
