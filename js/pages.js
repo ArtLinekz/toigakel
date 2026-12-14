@@ -321,9 +321,9 @@ VIEWS.new = function (arg) {
   /* reuse an untouched draft of the same design (a second tap or Back must not make a copy) */
   for (var i = 0; i < DB.drafts.length; i++) {
     var x = DB.drafts[i];
-    if (x.design === p[0] && x.cat === cat && !x.updated && !x.cid && !x.paidAt) { d = x; DB.drafts.splice(i, 1); break; }
+    if (x.design === p[0] && x.cat === cat && !x.updated && !x.cid && !x.paidAt && (x.own || '') === myId()) { d = x; DB.drafts.splice(i, 1); break; }
   }
-  if (!d) d = newDoc(p[0], cat);
+  if (!d) { d = newDoc(p[0], cat); if (myId()) d.own = myId(); }
   DB.drafts.unshift(d); save(true);
   location.replace('#/' + (p[2] === 'video' ? 'video/' : 'edit/') + d.id);
 };
@@ -365,10 +365,13 @@ function statusPill(d) {
   return '<span class="pill">' + T('Черновик', 'Жоба') + '</span>';
 }
 VIEWS.my = function () {
-  var ds = DB.drafts;
   var h = '<div class="pg"><h1>' + T('Мои приглашения', 'Менің шақыруларым') + '</h1>';
-  if (LIVE) h += AUTH ? '<p class="mut acct">' + T('Вы вошли', 'Сіз кірдіңіз') + (ME && ME.email ? ': <b>' + esc(ME.email) + '</b>' : '') + ' · <button class="lk" onclick="logout()">' + T('Выйти', 'Шығу') + '</button></p>' :
-    '<div class="card note">' + T('Войдите через Google, чтобы приглашения не потерялись при смене телефона и чтобы видеть ответы гостей.', 'Телефон ауысса да шақырулар жоғалмауы және қонақтардың жауабын көру үшін Google арқылы кіріңіз.') + '<button class="btn gbtn" onclick="login(\'#/my\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>';
+  if (LIVE && !AUTH) {   // signed out: nothing of anyone's is shown
+    mount(h + '<div class="card empty lgo">' + LOGO + '<h3>' + T('Войдите, чтобы увидеть свои приглашения', 'Шақыруларыңызды көру үшін кіріңіз') + '</h3><p class="mut">' + T('Каждое приглашение хранится в вашем Google-аккаунте. Войдите, и вы увидите свои заказы с любого телефона.', 'Әр шақыру сіздің Google аккаунтыңызда сақталады. Кірсеңіз, тапсырыстарыңызды кез келген телефоннан көресіз.') + '</p>' +
+      '<button class="btn gbtn wide" onclick="login(\'#/my\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div></div>');
+    return;
+  }
+  var ds = mine();
   if (!ds.length) h += '<div class="card empty">' + LOGO + '<h3>' + T('Пока нет приглашений', 'Әзірге шақыру жоқ') + '</h3><p class="mut">' + T('Выберите дизайн и соберите первое приглашение.', 'Дизайн таңдап, алғашқы шақыруды жасаңыз.') + '</p><a class="btn" href="#/">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a></div>';
   h += '<div class="mylist">' + ds.map(function (d) {
     var x = design(d.design);
@@ -407,22 +410,24 @@ async function cloudList() {
   try {
     if (!ME) await meLoad();
     var L = await api('/rest/v1/invites?select=id,tpl,title,status,data,price,created_at,paid_at,slug&order=created_at.desc');
-    var mine = {}; DB.drafts.forEach(function (d) { if (d.cid) mine[d.cid] = d; });
-    var other = (L || []).filter(function (i) { return !mine[i.id]; });
-    (L || []).forEach(function (i) { var d = mine[i.id]; if (d) { d.slug = i.slug || d.slug; if (i.status && i.status !== d.status && i.status !== 'draft') d.status = i.status; } });
-    save();
+    var me = myId(), have = {}, add = 0;
+    DB.drafts.forEach(function (d) { if (d.cid && (d.own || '') === me) have[d.cid] = d; });
+    (L || []).forEach(function (i) {
+      var d = have[i.id];
+      if (d) { d.slug = i.slug || d.slug; if (i.status && i.status !== d.status && i.status !== 'draft') d.status = i.status; return; }
+      if (i.tpl === 'v2' && i.data && i.data.names) {   // made on another phone with this account: show it here too
+        d = clone(i.data); d.cid = i.id; d.status = i.status; d.slug = i.slug; d.own = me; d.id = uid(10); d.csig = JSON.stringify(cloudData(d));
+        DB.drafts.unshift(d); add = 1;
+      }
+    });
+    save(true);
+    if (add && CUR.name === 'my') { VIEWS.my(); return; }
+    var other = (L || []).filter(function (i) { return i.tpl !== 'v2'; });
     if (!other.length) return;
     box.innerHTML = '<h2 class="h2s">' + T('Другие приглашения в аккаунте', 'Аккаунттағы басқа шақырулар') + '</h2><div class="list">' + other.map(function (i) {
       return '<div class="li"><span class="grow"><b>' + esc(i.title || '—') + '</b><small>' + esc(i.status || '') + (i.tpl !== 'v2' ? ' · ' + T('старая версия', 'ескі нұсқа') : '') + '</small></span>' +
-        (i.tpl === 'v2' ? '<button class="btn s o" data-imp="' + i.id + '">' + T('Открыть здесь', 'Осында ашу') + '</button>' : '<a class="btn s o" href="/v1.html#cabinet">' + T('Открыть', 'Ашу') + '</a>') + '</div>';
+        '<a class="btn s o" href="/v1.html#cabinet">' + T('Открыть', 'Ашу') + '</a></div>';
     }).join('') + '</div>';
-    qa('[data-imp]', box).forEach(function (b) {
-      b.onclick = function () {
-        var i = other.filter(function (x) { return x.id === b.getAttribute('data-imp'); })[0]; if (!i) return;
-        var d = i.data; d.cid = i.id; d.status = i.status; d.slug = i.slug; if (!d.id) d.id = uid(10);
-        DB.drafts.unshift(d); save(true); VIEWS.my();
-      };
-    });
   } catch (e) { box.innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; }
 }
 var GIC = '<svg viewBox="0 0 48 48" aria-hidden="true" class="gic"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -557,7 +562,7 @@ async function payDone(d, sum) {
   } catch (x) { fail(T('Не получилось отправить. Проверьте интернет и попробуйте ещё раз. Ошибка: ', 'Жіберілмеді. Интернетті тексеріп, қайта көріңіз. Қате: ') + x.message); }
 }
 function cloudData(d) {
-  var c = clone(d); delete c.status; delete c.cid; delete c.slug; delete c.demoPaid; delete c.demoWait; delete c.waitAt;
+  var c = clone(d); delete c.status; delete c.cid; delete c.slug; delete c.own; delete c.csig; delete c.demoPaid; delete c.demoWait; delete c.waitAt;
   if (/^data:/.test(c.photos.cover || '') && c.photos.cover.length > 900000) c.photos.cover = '';
   c.photos.g = (c.photos.g || []).filter(function (p) { return !/^data:/.test(p) || p.length < 500000; }).slice(0, 8);
   return c;
@@ -569,7 +574,7 @@ async function cloudSave(d) {
   else { var r = await api('/rest/v1/invites?select=id', { method: 'POST', body: body, headers: { Prefer: 'return=representation' } }); d.cid = r[0].id; save(true); }
   d.csig = JSON.stringify(cloudData(d)); return d.cid;
 }
-setInterval(function () { if (!CLOUD()) return; DB.drafts.forEach(function (d) { if (d.cid && d.csig !== JSON.stringify(cloudData(d))) cloudSave(d).catch(function () {}); }); }, 4000);
+setInterval(function () { if (!CLOUD()) return; mine().forEach(function (d) { if (d.cid && d.csig !== JSON.stringify(cloudData(d))) cloudSave(d).catch(function () {}); }); }, 4000);
 
 /* ---------- done: the link ---------- */
 function linkOf(d, g) {

@@ -17,6 +17,7 @@ function setText(doc, path, v, lang) {
 function edStore() {
   var d = ED.doc; d.updated = Date.now();
   var i = -1; DB.drafts.forEach(function (x, j) { if (x.id === d.id) i = j; });
+  if (!d.own && myId()) d.own = myId();
   if (i < 0) DB.drafts.unshift(d); else DB.drafts[i] = d;
   save();
 }

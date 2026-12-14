@@ -72,7 +72,7 @@ document.addEventListener('change', function (e) {
 function fxMenu() {
   closeSheet(true);
   var old = $('sbm'); if (old) old.parentNode.removeChild(old);
-  var n = DB.drafts.length, cur = CUR ? CUR.name : '';
+  var n = (LIVE && !AUTH) ? 0 : mine().length, cur = CUR ? CUR.name : '';
   if (cur === 'c') cur = 'cat';
   var items = [
     ['#/', 'home', IC.home, T('Главная', 'Басты бет'), '', T('Главная', 'Басты')],
@@ -211,7 +211,7 @@ function fxBarSync() {
     if (a.classList.contains('on') !== on) a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  var em = FX_BT.querySelector('.bt-my em'), k = String(DB.drafts.length || '');
+  var em = FX_BT.querySelector('.bt-my em'), k = String(((LIVE && !AUTH) ? 0 : mine().length) || '');
   if (em.textContent !== k) { em.textContent = k; em.style.display = k ? '' : 'none'; }
 }
 

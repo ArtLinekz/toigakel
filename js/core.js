@@ -26,7 +26,9 @@ function save(now) {
   var f = function () { try { localStorage.setItem('tg2', JSON.stringify(DB)); } catch (e) { toast(T('Память телефона заполнена. Удалите лишние фото.', 'Телефон жады толды. Артық фотоларды өшіріңіз.')); } };
   if (now) f(); else saveT = setTimeout(f, 250);
 }
-function draft(id) { for (var i = 0; i < DB.drafts.length; i++) if (DB.drafts[i].id === id) return DB.drafts[i]; return null; }
+/* every invitation belongs to the Google account it was made or paid in; other accounts never see it */
+function mine() { var me = myId(); return DB.drafts.filter(function (d) { return (d.own || '') === me; }); }
+function draft(id) { var me = myId(); for (var i = 0; i < DB.drafts.length; i++) if (DB.drafts[i].id === id && (DB.drafts[i].own || '') === me) return DB.drafts[i]; return null; }
 
 /* ---------- language ---------- */
 var LANG = DB.lang || ((navigator.language || '').slice(0, 2) === 'ru' ? 'ru' : 'kk');
@@ -263,7 +265,19 @@ function login(back, prov) {
   try { localStorage.setItem('tg2_back', back || location.hash); } catch (e) {}
   location.href = SB.u + '/auth/v1/authorize?provider=' + (prov || 'google') + '&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
 }
-function logout() { AUTH = null; ME = null; try { localStorage.removeItem('tg_auth'); localStorage.removeItem('tg2_me'); } catch (e) {} route(); }
+var MYID = { t: '', id: '' };
+function myId() {
+  if (!AUTH || !AUTH.access_token) return '';
+  if (MYID.t === AUTH.access_token) return MYID.id;
+  var id = '';
+  try { var p = AUTH.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; id = JSON.parse(atob(p)).sub || ''; } catch (e) {}
+  if (id) MYID = { t: AUTH.access_token, id: id };
+  return id || MYID.id;
+}
+/* drafts made before signing in on this phone join the account that signs in */
+function claimDrafts() { var me = myId(); if (!me) return; var ch = 0; DB.drafts.forEach(function (d) { if (!d.own) { d.own = me; ch = 1; } }); if (ch) save(true); }
+if (AUTH && LIVE) claimDrafts();
+function logout() { AUTH = null; ME = null; MYID = { t: '', id: '' }; try { localStorage.removeItem('tg_auth'); localStorage.removeItem('tg2_me'); } catch (e) {} route(); }
 if (AUTH && LIVE) setTimeout(function () { meLoad(); }, 0);
 async function meLoad() {
   if (!AUTH) return null;
