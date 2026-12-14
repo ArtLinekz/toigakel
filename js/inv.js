@@ -282,6 +282,7 @@ function trackUrl(doc) {
 function mountInvite(root, doc, opt) {
   opt = opt || {}; stopInvite(); INV.root = root;
   var lang = opt.lang || (doc.langs && doc.langs[0]) || 'kk';
+  INV.lang = lang;
   root.innerHTML = invHTML(doc, { mode: opt.mode || 'view', lang: lang, guest: opt.guest });
   var inv = root.firstChild, host = opt.host || document.body, L = IL[lang];
   // countdown

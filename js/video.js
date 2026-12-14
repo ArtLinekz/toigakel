@@ -96,7 +96,7 @@ VIEWS.video = function (id) {
   Promise.all([ready, loadImg]).then(function () { vLoop(d, lang); });
   $('vPng').onclick = function () {
     var cc = document.createElement('canvas'); cc.width = VW; cc.height = VH; vFrame(cc.getContext('2d'), d, 4, lang);
-    cc.toBlob(function (b) { saveBlob(b, 'shakyru-' + (slugify(d.names.a) || 'toi') + '.png'); }, 'image/png');
+    cc.toBlob(function (b) { saveBlob(b, 'toigakel-' + (slugify(d.names.a) || 'toi') + '.png'); }, 'image/png');
   };
   $('vRec').onclick = function () { vRecord(d, lang); };
 };
@@ -137,7 +137,7 @@ function vRecord(d, lang) {
     if (VID.au) { VID.au.pause(); VID.au = null; }
     btn.disabled = false;
     var type = rec.mimeType || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm', b = new Blob(chunks, { type: type });
-    var name = 'shakyru-' + (slugify(d.names.a) || 'toi') + '.' + ext, u = URL.createObjectURL(b);
+    var name = 'toigakel-' + (slugify(d.names.a) || 'toi') + '.' + ext, u = URL.createObjectURL(b);
     // poster: iPhone does not paint the first frame of a recorded video until it plays
     var poster = '';
     try { var pc = document.createElement('canvas'); pc.width = VW / 2; pc.height = VH / 2; var px = pc.getContext('2d'); px.scale(0.5, 0.5); vFrame(px, d, 4, lang); poster = pc.toDataURL('image/jpeg', 0.8); } catch (e) {}

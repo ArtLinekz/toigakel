@@ -187,15 +187,78 @@ VIEWS.cat = function (c) {
 };
 
 /* ---------- design preview (demo) ---------- */
+var DEMO_G = ['i/ph1.jpg', 'i/ph3.jpg', 'i/ph4.jpg', 'i/ph2.jpg', 'i/ph5.jpg', 'i/ph0.jpg'];
+function demoDoc(ds, cat) {
+  var doc = newDoc(ds.id, cat), me = LANG === 'ru' ? 'ru' : 'kk';
+  doc.langs = [me, me === 'ru' ? 'kk' : 'ru'];
+  /* VIP sells photos: show the cover and a few gallery pictures in wedding-type demos */
+  if (ds.tier === 'vip' && ['wedding', 'uzatu', 'kudalyk'].indexOf(cat) > -1) {
+    if (!doc.photos.cover) doc.photos.cover = 'i/ph2.jpg';
+    doc.photos.g = DEMO_G.filter(function (x) { return x !== doc.photos.cover; }).slice(0, 4);
+    doc.blocks.forEach(function (b) { if (b.t === 'gal') b.hidden = false; });
+  }
+  return doc;
+}
+function demoList(cat) { return DESIGNS.filter(function (x) { return x.cats.indexOf(cat) > -1; }); }
+function demoGo(step) {
+  var p = (CUR.arg || '').split('/'), ds = design(p[0]), cat = p[1] || ds.cats[0], list = demoList(cat), i = 0;
+  list.forEach(function (x, j) { if (x.id === ds.id) i = j; });
+  var n = list[(i + step + list.length) % list.length];
+  if (n && n.id !== ds.id) location.replace('#/d/' + n.id + '/' + cat);
+}
 VIEWS.d = function (arg) {
   var p = arg.split('/'), ds = design(p[0]), cat = p[1] || ds.cats[0];
-  var doc = newDoc(ds.id, cat); doc.langs = [LANG === 'ru' ? 'ru' : 'kk'];
-  $('app').innerHTML = '<div class="pv" id="pv"></div><div class="pvbar"><button class="ib" onclick="history.length>1?history.back():go(\'#/\')" aria-label="' + T('Назад', 'Артқа') + '">' + IC.back + '</button>' +
-    '<div class="grow"><b>' + esc(tx(ds.n, LANG)) + '</b><small>' + money(price(ds)) + (ds.tier === 'vip' ? ' · VIP' : '') + '</small></div>' +
+  var doc = demoDoc(ds, cat), list = demoList(cat), pos = 0;
+  list.forEach(function (x, j) { if (x.id === ds.id) pos = j; });
+  var vip = ds.tier === 'vip';
+  var inside = vip ? T('Фото, анимация, конверт, музыка, видео', 'Фото, анимация, конверт, әуен, видео') : T('Конверт, музыка, ответы гостей, видео', 'Конверт, әуен, қонақ жауабы, видео');
+  $('app').innerHTML = '<div class="pv" id="pv"></div>' +
+    (list.length > 1 ? '<button class="pvnav l" onclick="demoGo(-1)" aria-label="' + T('Предыдущий дизайн', 'Алдыңғы дизайн') + '">' + IC.back + '</button>' +
+      '<button class="pvnav r" onclick="demoGo(1)" aria-label="' + T('Следующий дизайн', 'Келесі дизайн') + '">' + IC.back + '</button>' : '') +
+    '<div class="pvbar"><button class="ib" onclick="history.length>1?history.back():go(\'#/\')" aria-label="' + T('Назад', 'Артқа') + '">' + IC.back + '</button>' +
+    '<div class="grow"><b>' + esc(tx(ds.n, LANG)) + (list.length > 1 ? ' <i class="pvn">' + (pos + 1) + '/' + list.length + '</i>' : '') + '</b>' +
+    '<small>' + money(price(ds)) + (vip ? ' · VIP' : '') + '</small><small class="pvin">' + esc(inside) + '</small></div>' +
+    '<button class="ib pvv" onclick="demoVideo()" aria-label="' + T('Посмотреть видео', 'Видеосын көру') + '">' + IC.video + '<span>' + T('Видео', 'Видео') + '</span></button>' +
     '<a class="btn" href="#/new/' + ds.id + '/' + cat + '">' + T('Выбрать', 'Таңдау') + '</a></div>';
   window.scrollTo(0, 0);
+  DEMO.doc = doc;
   mountInvite($('pv'), doc, { mode: 'view' });
 };
+var DEMO = { doc: null, x: 0, y: 0, ok: false };
+/* swipe left or right on the demo to move to the next design of the same event */
+document.addEventListener('touchstart', function (e) {
+  DEMO.ok = false;
+  if (document.body.getAttribute('data-view') !== 'd' || !e.touches || e.touches.length !== 1 || $('vdemo')) return;
+  var t = e.target; if (t && t.closest && t.closest('.gal,.pvbar,.ltog,input,textarea,.sheet')) return;
+  DEMO.ok = true; DEMO.x = e.touches[0].clientX; DEMO.y = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', function (e) {
+  if (!DEMO.ok || !e.changedTouches) return; DEMO.ok = false;
+  var dx = e.changedTouches[0].clientX - DEMO.x, dy = e.changedTouches[0].clientY - DEMO.y;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) demoGo(dx < 0 ? 1 : -1);
+}, { passive: true });
+/* the 15 second video of this demo, played in a window over the page */
+function demoVideo() {
+  var d = DEMO.doc; if (!d || $('vdemo')) return;
+  var lang = (INV.lang || d.langs[0]);
+  var w = document.createElement('div'); w.id = 'vdemo'; w.className = 'vdemo';
+  w.innerHTML = '<div class="vd-in"><canvas id="vc" width="' + VW + '" height="' + VH + '"></canvas>' +
+    '<p>' + T('Такое видео вы сделаете из своего приглашения для статуса WhatsApp и сторис.', 'Шақыруыңыздан WhatsApp статусы мен сторисқа осындай видео жасайсыз.') + '</p></div>' +
+    '<button class="ib vd-x" aria-label="' + T('Закрыть', 'Жабу') + '">' + IC.x + '</button>';
+  document.body.appendChild(w);
+  void w.offsetWidth; w.classList.add('on');
+  var close = function () { cancelAnimationFrame(VID.raf); w.classList.remove('on'); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 350); };
+  w.querySelector('.vd-x').onclick = close;
+  w.onclick = function (e) { if (e.target === w) close(); };
+  VID.img = null;
+  var fonts = (d.fonts || design(d.design).f).map(function (k) { return FONTS[k].split(',')[0].replace(/'/g, ''); });
+  var ready = Promise.resolve();
+  try { if (document.fonts && document.fonts.load) ready = Promise.all(fonts.map(function (f) { return document.fonts.load('40px "' + f + '"', d.names.a + 'әіңғүұқөһ'); })).catch(function () {}); } catch (e) {}
+  var src = d.photos.cover;
+  var img = new Promise(function (ok) { if (!src) return ok(); var im = new Image(); im.onload = function () { VID.img = im; ok(); }; im.onerror = function () { ok(); }; im.src = src; });
+  Promise.all([ready, img]).then(function () { if ($('vdemo')) vLoop(d, lang); });
+}
+window.addEventListener('hashchange', function () { var w = $('vdemo'); if (w) { cancelAnimationFrame(VID.raf); w.parentNode.removeChild(w); } });
 VIEWS.new = function (arg) {
   var p = arg.split('/'), cat = p[1] || design(p[0]).cats[0], d = null;
   /* reuse an untouched draft of the same design (a second tap or Back must not make a copy) */
