@@ -155,12 +155,12 @@ function edText(el) {
 }
 function toolMore() {
   var it = [['secs', IC.layers, T('Разделы', 'Бөлімдер')], ['font', IC.text, T('Шрифт', 'Қаріп')], ['env', IC.mail, T('Конверт', 'Конверт')],
-    ['auto', IC.down, T('Автолистание', 'Өзі жылжу')], ['lang', IC.globe, T('Языки', 'Тілдер')], ['design', IC.brush, T('Сменить дизайн', 'Дизайнды ауыстыру')], ['info', IC.info, T('Основные данные', 'Негізгі мәлімет')]];
+    ['auto', IC.down, T('Автолистание', 'Өзі жылжу')], ['lang', IC.globe, T('Языки', 'Тілдер')], ['design', IC.brush, T('Сменить дизайн', 'Дизайнды ауыстыру')]];
   var b = sheet('<div class="moregrid">' + it.map(function (x) { return '<button data-m="' + x[0] + '">' + x[1] + '<span>' + x[2] + '</span></button>'; }).join('') + '</div>', { title: T('Ещё', 'Тағы') });
   b.onclick = function (e) {
     var m = e.target.closest && e.target.closest('[data-m]'); if (!m) return;
     var k = m.getAttribute('data-m');
-    ({ secs: toolSecs, font: toolFont, env: toolEnv, auto: toolAuto, lang: toolLang, design: toolDesign, info: toolInfo })[k]();
+    ({ secs: toolSecs, font: toolFont, env: toolEnv, auto: toolAuto, lang: toolLang, design: toolDesign })[k]();
   };
 }
 
