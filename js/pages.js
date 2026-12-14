@@ -547,4 +547,4 @@ VIEWS.music = function () {
 VIEWS.nf = function () { mount('<div class="msg"><b class="n404">404</b><h2>' + T('Такой страницы нет', 'Мұндай бет жоқ') + '</h2><a class="btn" href="#/">' + T('На главную', 'Басты бет') + '</a></div>'); };
 
 /* ---------- start ---------- */
-(function () { if (AUTH && LIVE) meLoad(); route(); })();
+(function () { if (AUTH && LIVE) meLoad(); ownPreload(route); })();

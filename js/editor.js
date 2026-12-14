@@ -289,24 +289,10 @@ function toolSecs() {
 }
 
 /* ---------- music ---------- */
-var MOODS = [['old', L2('Бұрынғы сайттағы әуендер', 'Мелодии с прошлого сайта')], ['toy', L2('Той әуендері', 'Свадебные')], ['tender', L2('Нәзік', 'Нежные')], ['calm', L2('Байсалды', 'Спокойные')], ['joy', L2('Көңілді', 'Весёлые')], ['fest', L2('Салтанатты', 'Торжественные')], ['kids', L2('Балаларға', 'Детские')], ['mem', L2('Еске алу', 'Память')]];
 var prevAu = null;
 function muRow(val, title, artist, url, on) {
   return '<label class="li rad"><input type="radio" name="mu" value="' + esc(val) + '"' + (on ? ' checked' : '') + '><span class="grow"><b>' + esc(title) + '</b><small>' + esc(artist) + '</small></span>' +
     '<button type="button" class="ib s pl" data-pu="' + esc(url) + '" aria-label="' + T('Послушать', 'Тыңдау') + '">' + IC.play + '</button></label>';
-}
-function songsHTML(list, d) {
-  var first = CAT2SB[d.cat] || 'wed';
-  var cats = SBCAT.slice().sort(function (x, y) { return (x[0] === first ? 0 : 1) - (y[0] === first ? 0 : 1); });
-  return cats.map(function (c) {
-    var items = list.filter(function (s) { return s.cat === c[0]; });
-    if (!items.length) return '';
-    var open = c[0] === first || items.some(function (s) { return String(d.music) === 'sb' + s.n; });
-    var rows = '<div class="list">' + items.map(function (s) {
-      return muRow('sb' + s.n, s.title, s.artist, s.url, String(d.music) === 'sb' + s.n);
-    }).join('') + '</div>';
-    return '<details class="mucat"' + (open ? ' open' : '') + '><summary class="lh">' + esc(LANG === 'ru' ? c[2] : c[1]) + ' · ' + items.length + '</summary>' + rows + '</details>';
-  }).join('');
 }
 var MUF = { 'ә': 'a', 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'i', 'і': 'i', 'к': 'k', 'қ': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'ң': 'n', 'о': 'o', 'ө': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ұ': 'u', 'ү': 'u', 'ф': 'f', 'х': 'h', 'һ': 'h', 'ц': 'c', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
   'ä': 'a', 'á': 'a', 'ğ': 'g', 'ı': 'i', 'ñ': 'n', 'ń': 'n', 'ö': 'o', 'ó': 'o', 'ş': 'sh', 'ü': 'u', 'ú': 'u', 'ū': 'u', 'j': 'zh', 'q': 'k', 'w': 'u', 'x': 'h', 'c': 'c' };
@@ -316,52 +302,110 @@ function muFold(s) {
   for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); o += MUF.hasOwnProperty(ch) ? MUF[ch] : (/[a-z0-9]/.test(ch) ? ch : ' '); }
   return o.replace(/zhzh/g, 'zh').replace(/\s+/g, ' ').replace(/^ | $/g, '');
 }
+/* one flat list: songs for this event first, then the old-site tracks, the other songs, the rest */
+function allSongs(d) {
+  var first = CAT2SB[d.cat] || 'wed', out = [], sb = SONGS || [];
+  var trx = function (keep) { TRX.forEach(function (t, i) { if (keep(t)) out.push({ v: String(i), t: LANG === 'ru' ? t.ru : t.kk, a: t.a, u: t.u, o: t.kk + ' ' + t.ru }); }); };
+  sb.forEach(function (s) { if (s.cat === first) out.push({ v: 'sb' + s.n, t: s.title, a: s.artist, u: s.url }); });
+  trx(function (t) { return t.m === 'old'; });
+  sb.forEach(function (s) { if (s.cat !== first) out.push({ v: 'sb' + s.n, t: s.title, a: s.artist, u: s.url }); });
+  trx(function (t) { return t.m !== 'old'; });
+  return out;
+}
+function curSong(d) {
+  if (d.music == null || d.music === '') return null;
+  if (d.music === 'own' || String(d.music).indexOf('sb') === 0) return d.mu ? { t: d.mu.t, a: d.mu.a || '' } : null;
+  var t = TRX[+d.music]; return t ? { t: LANG === 'ru' ? t.ru : t.kk, a: t.a } : null;
+}
 function toolMusic() {
-  var d = ED.doc;
-  var h = '<p class="mut">' + T('Музыка начинает играть, когда гость открывает конверт.', 'Әуен қонақ конвертті ашқанда ойнайды.') + '</p>' +
-    '<div class="musrch"><input type="search" class="inp" id="muQ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + T('Поиск: название песни или исполнитель', 'Іздеу: ән атауы не орындаушы') + '"><button type="button" class="ib s" id="muX" aria-label="' + T('Очистить', 'Тазалау') + '" hidden>' + IC.x + '</button></div>' +
-    '<div id="muRes" hidden></div><div id="muAll">' +
-    '<div class="list"><label class="li rad"><input type="radio" name="mu" value=""' + (d.music === '' ? ' checked' : '') + '><span class="grow">' + T('Без музыки', 'Әуенсіз') + '</span></label></div>' +
-    '<div id="sbSongs"><p class="mut sm">' + T('Загружаем песни…', 'Әндер жүктелуде…') + '</p></div>' +
-    MOODS.map(function (m) {
-      var items = TRX.map(function (t, i) { return [t, i]; }).filter(function (x) { return x[0].m === m[0]; });
-      if (!items.length) return '';
-      return '<h4 class="lh">' + esc(tx(m[1], LANG)) + '</h4><div class="list">' + items.map(function (x) {
-        var t = x[0], i = x[1];
-        return muRow(String(i), LANG === 'ru' ? t.ru : t.kk, t.a, t.u, String(d.music) === String(i));
-      }).join('') + '</div>';
-    }).join('') + '</div><p class="mut sm"><a href="#/music" onclick="closeSheet()">' + T('Лицензии и авторы', 'Лицензиялар мен авторлар') + '</a></p>';
-  var b = sheet(h, { title: T('Музыка', 'Музыка'), onClose: function () { if (prevAu) { prevAu.pause(); prevAu = null; } } });
-  loadSongs(function (list) {
-    var box = b.querySelector('#sbSongs'); if (!box) return;
-    box.innerHTML = list.length ? songsHTML(list, ED.doc) : '<p class="mut sm">' + T('Песни из библиотеки сейчас не загрузились. Попробуйте позже.', 'Кітапханадағы әндер қазір жүктелмеді. Кейінірек қайталап көріңіз.') + '</p>';
-  });
-  var q = b.querySelector('#muQ'), qx = b.querySelector('#muX'), res = b.querySelector('#muRes'), all = b.querySelector('#muAll');
-  function runSearch() {
-    var key = muFold(q.value), words = key.split(' ').filter(Boolean);
-    qx.hidden = !q.value;
-    if (!words.length) { res.hidden = true; res.innerHTML = ''; all.hidden = false; return; }
-    var cur = String(ED.doc.music), hits = [];
-    (SONGS || []).forEach(function (s) { hits.push({ v: 'sb' + s.n, t: s.title, a: s.artist, u: s.url }); });
-    TRX.forEach(function (t, i) { hits.push({ v: String(i), t: LANG === 'ru' ? t.ru : t.kk, a: t.a, u: t.u, o: t.kk + ' ' + t.ru }); });
-    hits = hits.filter(function (h) {
-      var hay = ' ' + muFold(h.t + ' ' + h.a + ' ' + (h.o || ''));
-      return words.every(function (w) { return hay.indexOf(w) >= 0; });
-    });
-    var more = hits.length > 40; hits = hits.slice(0, 40);
-    res.innerHTML = hits.length ? '<p class="mut sm">' + T('Найдено', 'Табылды') + ': ' + hits.length + (more ? '+' : '') + '</p><div class="list">' + hits.map(function (h) { return muRow(h.v, h.t, h.a, h.u, cur === h.v); }).join('') + '</div>' :
-      '<p class="mut">' + (SONGS ? T('Ничего не нашлось. Попробуйте другое слово.', 'Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.') : T('Песни ещё загружаются…', 'Әндер әлі жүктелуде…')) + '</p>';
-    res.hidden = false; all.hidden = true;
+  var d = ED.doc, cur = curSong(d);
+  var b = sheet((cur ? '<p class="mut">' + T('Сейчас играет', 'Қазір тұрған әуен') + ': <b>' + esc(cur.t) + '</b>' + (cur.a ? ' · ' + esc(cur.a) : '') + '</p>' : '') +
+    '<div class="list">' +
+    '<button class="li" id="muLib">' + IC.music + '<span class="grow"><b>' + T('Наши песни', 'Біздің әндер') + '</b><small>' + T('Готовая коллекция, есть поиск', 'Дайын жинақ, іздеу бар') + '</small></span></button>' +
+    '<button class="li" id="muOwn">' + IC.up + '<span class="grow"><b>' + T('Загрузить свою песню', 'Өз әніңді жүкте') + '</b><small>' + T('MP3 или M4A с телефона, до 15 МБ', 'Телефоннан MP3 не M4A, 15 МБ-қа дейін') + '</small></span></button>' +
+    (cur ? '<button class="li" id="muOff">' + IC.x + '<span class="grow">' + T('Без музыки', 'Әуенсіз') + '</span></button>' : '') +
+    '</div>', { title: T('Музыка', 'Музыка') });
+  b.querySelector('#muLib').onclick = function () { musicLib(); };
+  b.querySelector('#muOwn').onclick = function () {
+    closeSheet(true);
+    pickFile('audio/*,.mp3,.m4a,.aac,.wav', ownSong);   // must stay inside the tap for iPhone
+  };
+  var off = b.querySelector('#muOff');
+  if (off) off.onclick = function () { closeSheet(); change(function (dd) { dd.music = ''; delete dd.mu; }); toast(T('Без музыки', 'Әуенсіз')); };
+}
+function songName(name) {
+  var s = String(name || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/\s*\(\d+\)$/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  var m = s.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  return m ? { t: m[2].trim(), a: m[1].trim() } : { t: s, a: '' };
+}
+function ownSong(f) {
+  if (!f) return;
+  if (!/^audio\//.test(f.type || '') && !/\.(mp3|m4a|aac|wav)$/i.test(f.name || '')) { toast(T('Нужен аудиофайл (MP3 или M4A)', 'Аудио файл керек (MP3 не M4A)')); return; }
+  if (f.size > 15 * 1048576) { toast(T('Файл больше 15 МБ', 'Файл 15 МБ-тан үлкен')); return; }
+  var p = songName(f.name), id = ED.doc.id;
+  if (!p.t) p.t = T('Моя песня', 'Менің әнім');
+  var done = function (mu) {
+    change(function (dd) { dd.music = 'own'; dd.mu = mu; });
+    toast(T('Ваша песня добавлена', 'Әніңіз қосылды'));
+  };
+  if (LIVE) {
+    if (!AUTH) { toast(T('Чтобы сохранить свою песню, войдите через Google', 'Өз әніңізді сақтау үшін Google арқылы кіріңіз')); setTimeout(function () { login('#/edit/' + id); }, 900); return; }
+    ownUpload(f, p, done);
+    return;
   }
-  q.oninput = runSearch;
+  // preview site has no sign-in: keep the file on this phone
+  idbPut('own_' + id, f, function (ok) {
+    if (!ok) { toast(T('Не удалось сохранить файл на телефоне', 'Файлды телефонға сақтау мүмкін болмады')); return; }
+    if (OWNU[id]) URL.revokeObjectURL(OWNU[id]);
+    OWNU[id] = URL.createObjectURL(f);
+    done({ t: p.t, a: p.a, local: 1 });
+  });
+}
+async function ownUpload(f, p, done) {
+  toast(T('Загружаем песню…', 'Ән жүктеліп жатыр…'));
+  try {
+    var t = await tok(); if (!t) { toast(T('Войдите заново', 'Қайта кіріңіз')); return; }
+    if (!ME) await meLoad(); if (!ME) { toast(T('Войдите заново', 'Қайта кіріңіз')); return; }
+    var ext = ((f.name || '').match(/\.([a-z0-9]{2,4})$/i) || [0, 'mp3'])[1].toLowerCase();
+    var path = 'u/' + ME.id + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    var r = await fetch(SB.u + '/storage/v1/object/songs/' + path, { method: 'POST', headers: { apikey: SB.k, Authorization: 'Bearer ' + t, 'Content-Type': f.type || 'audio/mpeg', 'cache-control': '31536000', 'x-upsert': 'false' }, body: f });
+    if (!r.ok) { var m = 'HTTP ' + r.status; try { var j = await r.json(); m = j.message || j.error || m; } catch (e) {} throw new Error(m); }
+    var url = SB.u + '/storage/v1/object/public/songs/' + path;
+    try { await api('/rest/v1/user_songs', { method: 'POST', body: { title: p.t.slice(0, 120), artist: p.a.slice(0, 120), url: url, path: path }, headers: { Prefer: 'return=minimal' } }); } catch (e) {}
+    done({ u: url, t: p.t, a: p.a });
+  } catch (e) { toast(T('Не загрузилось: ', 'Жүктелмеді: ') + e.message); }
+}
+function musicLib() {
+  var d = ED.doc;
+  var h = '<div class="musrch"><input type="search" class="inp" id="muQ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + T('Поиск: название песни или исполнитель', 'Іздеу: ән атауы не орындаушы') + '"><button type="button" class="ib s" id="muX" aria-label="' + T('Очистить', 'Тазалау') + '" hidden>' + IC.x + '</button></div>' +
+    '<div class="list"><label class="li rad"><input type="radio" name="mu" value=""' + (d.music === '' ? ' checked' : '') + '><span class="grow">' + T('Без музыки', 'Әуенсіз') + '</span></label></div>' +
+    '<div id="muList"><p class="mut sm">' + T('Загружаем песни…', 'Әндер жүктелуде…') + '</p></div>' +
+    '<p class="mut sm"><a href="#/music" onclick="closeSheet()">' + T('Лицензии и авторы', 'Лицензиялар мен авторлар') + '</a></p>';
+  var b = sheet(h, { title: T('Наши песни', 'Біздің әндер'), onClose: function () { if (prevAu) { prevAu.pause(); prevAu = null; } } });
+  var q = b.querySelector('#muQ'), qx = b.querySelector('#muX'), box = b.querySelector('#muList'), ready = false;
+  function draw() {
+    var words = muFold(q.value).split(' ').filter(Boolean), cur = String(ED.doc.music), all = allSongs(ED.doc);
+    qx.hidden = !q.value;
+    var hits = words.length ? all.filter(function (x) {
+      var hay = muFold(x.t + ' ' + x.a + ' ' + (x.o || ''));
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    }) : all;
+    var head = words.length ? '<p class="mut sm">' + T('Найдено', 'Табылды') + ': ' + hits.length + '</p>' : '<p class="mut sm">' + T('Всего песен', 'Барлығы') + ': ' + all.length + '</p>';
+    box.innerHTML = hits.length ? head + '<div class="list">' + hits.map(function (x) { return muRow(x.v, x.t, x.a, x.u, cur === x.v); }).join('') + '</div>' :
+      '<p class="mut">' + (ready ? T('Ничего не нашлось. Попробуйте другое слово.', 'Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.') : T('Песни ещё загружаются…', 'Әндер әлі жүктелуде…')) + '</p>';
+  }
+  q.oninput = draw;
   q.onkeydown = function (e) { if (e.keyCode === 13) { e.preventDefault(); q.blur(); } };
-  qx.onclick = function () { q.value = ''; runSearch(); q.focus(); };
-  loadSongs(function () { if (q.value) runSearch(); });
+  qx.onclick = function () { q.value = ''; draw(); q.focus(); };
+  draw();
+  loadSongs(function (list) {
+    ready = true; draw();
+    if (!list.length) box.insertAdjacentHTML('afterbegin', '<p class="mut sm">' + T('Песни из библиотеки сейчас не загрузились. Попробуйте позже.', 'Кітапханадағы әндер қазір жүктелмеді. Кейінірек қайталап көріңіз.') + '</p>');
+  });
   b.onchange = function (e) {
     if (e.target.name !== 'mu') return; var v = e.target.value, song = null;
-    qa('input[name="mu"]', b).forEach(function (x) { x.checked = x.value === v; });
-    if (v.indexOf('sb') === 0) (SONGS || []).forEach(function (s) { if ('sb' + s.n === v) song = s; });
-    change(function (dd) { dd.music = v; if (song) dd.mu = { u: song.url, t: song.title, a: song.artist }; else delete dd.mu; });
+    allSongs(ED.doc).forEach(function (x) { if (x.v === v) song = x; });
+    change(function (dd) { dd.music = v; if (v.indexOf('sb') === 0 && song) dd.mu = { u: song.u, t: song.t, a: song.a }; else delete dd.mu; });
     toast(v === '' ? T('Без музыки', 'Әуенсіз') : T('Музыка выбрана', 'Әуен таңдалды'));
   };
   b.onclick = function (e) {

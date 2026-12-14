@@ -324,3 +324,34 @@ var fitT = 0;
 function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitThumbs, 30); }
 window.addEventListener('resize', function () { qa('.tsc').forEach(function (t) { t._k = 0; }); fitSoon(); });
 if (window.MutationObserver) new MutationObserver(fitSoon).observe(document.documentElement, { childList: true, subtree: true });
+
+/* own songs on the preview site live in IndexedDB on this phone; OWNU holds a playable blob URL per draft */
+var OWNU = {};
+function idbOpen(cb) {
+  try {
+    var r = window.indexedDB.open('tg2', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('f'); };
+    r.onsuccess = function () { cb(r.result); };
+    r.onerror = function () { cb(null); };
+  } catch (e) { cb(null); }
+}
+function idbPut(k, v, cb) {
+  idbOpen(function (db) {
+    if (!db) { cb(false); return; }
+    try { var t = db.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = function () { cb(true); }; t.onerror = t.onabort = function () { cb(false); }; } catch (e) { cb(false); }
+  });
+}
+function idbGet(k, cb) {
+  idbOpen(function (db) {
+    if (!db) { cb(null); return; }
+    try { var r = db.transaction('f', 'readonly').objectStore('f').get(k); r.onsuccess = function () { cb(r.result || null); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); }
+  });
+}
+function ownPreload(cb) {
+  var need = (DB.drafts || []).filter(function (d) { return d.music === 'own' && d.mu && d.mu.local && !OWNU[d.id]; });
+  if (!need.length) { cb(); return; }
+  var left = need.length, fired = false;
+  var fin = function () { if (!fired) { fired = true; cb(); } };
+  setTimeout(fin, 1500);
+  need.forEach(function (d) { idbGet('own_' + d.id, function (b) { if (b) OWNU[d.id] = URL.createObjectURL(b); if (--left === 0) fin(); }); });
+}

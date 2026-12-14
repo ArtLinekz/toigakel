@@ -274,6 +274,7 @@ function stopInvite() {
 function trackUrl(doc) {
   if (doc.music == null || doc.music === '') return '';
   if (String(doc.music).indexOf('sb') === 0) return doc.mu && doc.mu.u || '';   // song from the toigakel library (Supabase)
+  if (doc.music === 'own') return doc.mu ? (doc.mu.local ? OWNU[doc.id] || '' : doc.mu.u || '') : '';   // the client's own song
   var t = TRX[+doc.music]; return t ? t.u : '';
 }
 
