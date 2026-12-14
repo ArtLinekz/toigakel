@@ -590,3 +590,9 @@ body[data-view="video"] .vcard { background: #241F1B; border-color: rgba(255,255
 .moregrid { display: -webkit-box; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -4px; }
 .moregrid button { width: calc(33.333% - 8px); margin: 0 4px 8px; border: 1px solid var(--c-line); background: #fff; border-radius: 14px; padding: 12px 4px; color: var(--c-ink); font: 600 12px/1.25 inherit; font-family: inherit; cursor: pointer; }
 .moregrid svg { width: 22px; height: 22px; display: block; margin: 0 auto 6px; color: var(--c-acc); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* music sheet: song categories fold */
+.mucat { margin: 0 0 6px; }
+.mucat summary { list-style: none; cursor: pointer; display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; padding: 10px 2px; }
+.mucat summary::-webkit-details-marker { display: none; }
+.mucat summary:after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; -webkit-transform: rotate(45deg); transform: rotate(45deg); opacity: .5; -webkit-transition: -webkit-transform .25s; transition: transform .25s; }
+.mucat[open] summary:after { -webkit-transform: rotate(-135deg); transform: rotate(-135deg); }

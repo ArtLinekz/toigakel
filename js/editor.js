@@ -301,9 +301,11 @@ function songsHTML(list, d) {
   return cats.map(function (c) {
     var items = list.filter(function (s) { return s.cat === c[0]; });
     if (!items.length) return '';
-    return '<h4 class="lh">' + esc(LANG === 'ru' ? c[2] : c[1]) + ' · ' + items.length + '</h4><div class="list">' + items.map(function (s) {
+    var open = c[0] === first || items.some(function (s) { return String(d.music) === 'sb' + s.n; });
+    var rows = '<div class="list">' + items.map(function (s) {
       return muRow('sb' + s.n, s.title, s.artist, s.url, String(d.music) === 'sb' + s.n);
     }).join('') + '</div>';
+    return '<details class="mucat"' + (open ? ' open' : '') + '><summary class="lh">' + esc(LANG === 'ru' ? c[2] : c[1]) + ' · ' + items.length + '</summary>' + rows + '</details>';
   }).join('');
 }
 function toolMusic() {
