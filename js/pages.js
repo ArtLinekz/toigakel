@@ -202,7 +202,8 @@ function demoDoc(ds, cat) {
 function demoList(cat) { return DESIGNS.filter(function (x) { return x.cats.indexOf(cat) > -1; }); }
 /* the demo page and its envelope move together when the client swipes */
 /* while the envelope is closed it covers the page, so only the envelope moves */
-function demoEls() { var pv = $('pv'), env = document.querySelector('body > .env:not(.open)'); return env ? [env] : pv ? [pv] : []; }
+function demoEnv() { return document.querySelector('body > .env:not(.open)'); }
+function demoEls() { var pv = $('pv'), env = demoEnv(), c = env && env.querySelector('.env-card'); return c ? [c] : pv ? [pv] : []; }
 function demoSet(els, x, op, tr) {
   els.forEach(function (el) {
     el.style.webkitTransition = el.style.transition = tr || 'none';
@@ -222,9 +223,17 @@ function demoGo(step) {
   /* old design slides away and fades */
   demoSet(demoEls(), -dir * w * 0.5, 0, 'transform .34s cubic-bezier(.4,0,.2,1), opacity .3s ease');
   setTimeout(function () {
+    var oe = demoEnv(), obg = oe ? getComputedStyle(oe).backgroundColor : '';
     history.replaceState(history.state, '', hash);
     CUR = parseRoute();
     VIEWS.d(CUR.arg);
+    /* the envelope's background blends from the old colour to the new one */
+    var ne = demoEnv();
+    if (ne && obg) {
+      ne.style.backgroundColor = obg; void ne.offsetWidth;
+      ne.style.webkitTransition = ne.style.transition = 'background-color .55s ease, opacity .8s ease, visibility .8s';
+      ne.style.backgroundColor = '';
+    }
     /* new design comes in from the other side, softly */
     var els = demoEls();
     demoSet(els, dir * w * 0.3, 0);
