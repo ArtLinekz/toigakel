@@ -8,7 +8,7 @@ function shell(inner, opt) {
   opt = opt || {};
   return '<header class="hd"><a class="brand" href="#/" aria-label="toigakel">' + LOGO + '<span>toigakel</span></a>' +
     '<nav class="hn"><a href="#/" data-nav="home">' + T('Дизайны', 'Дизайндар') + '</a><a href="#/prices">' + T('Цены', 'Бағалар') + '</a><a href="#/my" data-nav="my">' + T('Мои приглашения', 'Менің шақыруларым') + '</a></nav>' +
-    '<div class="hr"><button class="lng" onclick="setLang(LANG===\'ru\'?\'kk\':\'ru\')" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' +
+    '<div class="hr"><button class="lng" onclick="setLang(LANG===\'ru\'?\'kk\':\'ru\')" aria-label="' + T('Сменить язык', 'Тілді ауыстыру') + '">' + (LANG === 'ru' ? 'ҚАЗ' : 'РУС') + '</button>' + accBtn() +
     '<button class="ib menu" onclick="menuOpen()" aria-label="' + T('Меню', 'Мәзір') + '">' + IC.menu + '</button></div></header>' +
     '<main class="mn ' + (opt.cls || '') + '">' + inner + '</main>' + (opt.nofoot ? '' : footer()) + (opt.nobar ? '' : fxBar());
 }

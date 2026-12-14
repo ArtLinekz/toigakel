@@ -88,6 +88,8 @@ function fxMenu() {
   w.className = 'sb-wrap'; w.id = 'sbm';
   w.innerHTML = '<div class="sb-bg" data-x></div><nav class="rail" aria-label="' + T('Меню', 'Мәзір') + '">' +
     '<button class="rl-b rl-x" data-x aria-label="' + T('Закрыть', 'Жабу') + '"' + st() + '>' + IC.x + '</button><i class="rl-sep"></i>' +
+    (!LIVE ? '' : AUTH ? '<a href="#/my" data-go class="rl-b rl-acc" aria-label="' + esc(meName() || T('Мой аккаунт', 'Менің аккаунтым')) + '"' + st() + '>' + accAvatar() + '<span class="rl-t">' + esc((meName() || T('Аккаунт', 'Аккаунт')).split(' ')[0]) + '</span></a><i class="rl-sep"></i>' :
+      '<button class="rl-b rl-acc" id="rlIn" aria-label="' + T('Войти', 'Кіру') + '"' + st() + '><span class="av av0" aria-hidden="true">' + IC.users + '</span><span class="rl-t">' + T('Войти', 'Кіру') + '</span></button><i class="rl-sep"></i>') +
     items.map(function (x) {
       var on = cur === x[1];
       return '<a href="' + x[0] + '" data-go data-r="' + x[1] + '" class="rl-b' + (on ? ' on' : '') + '" aria-label="' + x[3] + '"' + (on ? ' aria-current="page"' : '') + st() + '>' + x[2] + (x[4] ? '<em>' + x[4] + '</em>' : '') + '<span class="rl-t">' + x[5] + '</span></a>';
@@ -96,6 +98,7 @@ function fxMenu() {
     '<div class="rl-row"' + st() + '><a class="rl-b rl-wa" href="https://wa.me/' + SITE.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a></div></nav>';
   document.body.appendChild(w);
   document.body.classList.add('noscroll');
+  var rin = w.querySelector('#rlIn'); if (rin) rin.onclick = function () { if (w._close) w._close(); setTimeout(function () { loginSheet(); }, 200); };
   w._close = function () {
     if (w._gone) return; w._gone = 1; w.id = '';
     w.classList.remove('on'); document.body.classList.remove('noscroll');

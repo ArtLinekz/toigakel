@@ -257,13 +257,49 @@ async function api(path, o) {
   var tx = await r.text(); return tx ? JSON.parse(tx) : null;
 }
 var rpc = function (fn, args) { return api('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} }); };
-function login(back) {
+function login(back, prov) {
   if (!LIVE) { toast(T('Вход работает на основном сайте. Здесь всё сохраняется на телефоне.', 'Кіру негізгі сайтта жұмыс істейді. Мұнда бәрі телефонда сақталады.')); return; }
   try { localStorage.setItem('tg2_back', back || location.hash); } catch (e) {}
-  location.href = SB.u + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+  location.href = SB.u + '/auth/v1/authorize?provider=' + (prov || 'google') + '&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
 }
-function logout() { AUTH = null; ME = null; try { localStorage.removeItem('tg_auth'); } catch (e) {} route(); }
-async function meLoad() { if (!AUTH) return null; try { ME = await api('/auth/v1/user'); } catch (e) { ME = null; } return ME; }
+function logout() { AUTH = null; ME = null; try { localStorage.removeItem('tg_auth'); localStorage.removeItem('tg2_me'); } catch (e) {} route(); }
+if (AUTH && LIVE) setTimeout(function () { meLoad(); }, 0);
+async function meLoad() {
+  if (!AUTH) return null;
+  try { ME = await api('/auth/v1/user'); } catch (e) { ME = null; }
+  if (ME) { try { localStorage.setItem('tg2_me', JSON.stringify({ n: meName(), e: ME.email || '' })); } catch (e) {} accPaint(); }
+  return ME;
+}
+/* ---------- account: avatar with the first letter, in its own colour ---------- */
+var ACC_C = ['#B5562F', '#2E7D6B', '#5B5EA6', '#A23B72', '#C08A1E', '#3B7EA1', '#7A5C3E', '#4F7A28'];
+function meName() {
+  var m = ME && ME.user_metadata || {};
+  if (ME) return m.full_name || m.name || (ME.email || '').split('@')[0] || '';
+  try { return (JSON.parse(localStorage.getItem('tg2_me') || 'null') || {}).n || ''; } catch (e) { return ''; }
+}
+function meMail() {
+  if (ME) return ME.email || '';
+  try { return (JSON.parse(localStorage.getItem('tg2_me') || 'null') || {}).e || ''; } catch (e) { return ''; }
+}
+function accAvatar(cls) {
+  var n = meName() || meMail() || '?', key = meMail() || n, h = 0;
+  for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 9973;
+  return '<span class="av ' + (cls || '') + '" style="background:' + ACC_C[h % ACC_C.length] + '" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + '</span>';
+}
+function accBtn() {
+  if (!LIVE) return '';
+  if (AUTH) return '<a class="av-b" href="#/my" aria-label="' + T('Мой аккаунт', 'Менің аккаунтым') + '">' + accAvatar() + '</a>';
+  return '<button class="inb" onclick="loginSheet()">' + (window.GIC || '') + '<span>' + T('Войти', 'Кіру') + '</span></button>';
+}
+function accPaint() { qa('.av-b').forEach(function (b) { b.innerHTML = accAvatar(); }); qa('.rl-acc .av').forEach(function (a) { a.outerHTML = accAvatar(); }); }
+function loginSheet(back) {
+  sheet('<div class="lgs"><h3>' + T('Вход в аккаунт', 'Аккаунтқа кіру') + '</h3><p class="mut">' + T('Приглашения сохранятся, даже если смените телефон, и вы увидите ответы гостей.', 'Телефон ауыссаңыз да шақырулар сақталады, қонақтардың жауабын да көресіз.') + '</p>' +
+    '<button class="btn gbtn wide" id="lgG">' + (window.GIC || '') + T('Войти через Google', 'Google арқылы кіру') + '</button>' +
+    (SITE.apple ? '<button class="btn abtn wide" id="lgA">' + AIC + T('Войти через Apple', 'Apple арқылы кіру') + '</button>' : '') + '</div>', { title: T('Вход', 'Кіру') });
+  var g = $('lgG'); if (g) g.onclick = function () { g.disabled = true; login(back || location.hash); };
+  var a = $('lgA'); if (a) a.onclick = function () { a.disabled = true; login(back || location.hash, 'apple'); };
+}
+var AIC = '<svg viewBox="0 0 24 24" aria-hidden="true" class="gic"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 6.9 1.2 9.2.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>';
 var CLOUD = function () { return LIVE && !!AUTH; };
 
 /* ---------- router ---------- */

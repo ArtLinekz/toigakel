@@ -682,3 +682,20 @@ body[data-view="d"] { -webkit-transition: background-color .5s ease; transition:
 .wt .btn.wa svg { width: 20px; height: 20px; margin-right: 8px; fill: currentColor; }
 .pill.bad { background: #FBE3E1; color: var(--c-err); }
 @media (prefers-reduced-motion: reduce) { .wt { -webkit-animation: none; animation: none; } }
+
+/* account: avatar + sign-in */
+.av { display: -webkit-inline-box; display: inline-flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font: 800 15px/1 'Nunito', sans-serif; -webkit-flex-shrink: 0; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.av0 { background: var(--c-card); color: var(--c-ink); border: 1px solid var(--c-line); box-shadow: none; }
+.av0 svg { width: 17px; height: 17px; }
+.av-b { display: -webkit-inline-box; display: inline-flex; margin-right: 6px; border-radius: 50%; -webkit-tap-highlight-color: transparent; -webkit-transition: -webkit-transform .2s ease; transition: transform .2s ease; }
+.av-b:active { -webkit-transform: scale(.92); transform: scale(.92); }
+.inb { display: -webkit-inline-box; display: inline-flex; -webkit-box-align: center; align-items: center; border: 1px solid var(--c-line); background: var(--c-card); color: var(--c-ink); font: 700 12px/1 inherit; font-family: inherit; padding: 0 12px 0 9px; border-radius: 30px; margin-right: 6px; min-height: 38px; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-transition: -webkit-transform .2s ease; transition: transform .2s ease; }
+.inb:active { -webkit-transform: scale(.94); transform: scale(.94); }
+.inb .gic { width: 16px; height: 16px; margin-right: 6px; }
+.rl-acc .av { width: 30px; height: 30px; font-size: 14px; }
+.lgs { text-align: center; }
+.lgs h3 { margin: 4px 0 6px; }
+.lgs .btn { margin-top: 10px; }
+.abtn { background: #111; color: #fff; border-color: #111; }
+.abtn .gic { color: #fff; }
+@media (max-width: 380px) { .inb span { display: none; } .inb { padding: 0 10px; } .inb .gic { margin-right: 0; } }
