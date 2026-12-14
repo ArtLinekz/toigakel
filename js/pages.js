@@ -357,6 +357,7 @@ function msgPage(h, p) { return '<div class="msg">' + LOGO + '<h2>' + esc(h) + '
 /* ---------- my invitations ---------- */
 var CL = { list: null, busy: false, err: '' };
 function statusPill(d) {
+  var tm = terms(d); if (tm && (d.status === 'paid' || d.status === 'check' || d.demoPaid) && Date.now() > tm.live) return '<span class="pill">' + T('Срок закончился', 'Мерзімі бітті') + '</span>';
   if (d.status === 'paid') return '<span class="pill ok">' + T('Опубликовано', 'Жарияланды') + '</span>';
   if (d.status === 'check') return '<span class="pill ok">' + T('Работает · оплата проверяется', 'Жұмыс істейді · төлем тексерілуде') + '</span>';
   return '<span class="pill">' + T('Черновик', 'Жоба') + '</span>';
@@ -447,50 +448,78 @@ function payProblems(d) {
   var dt = pd(d.date); if (!dt) p.push(T('Не указана дата', 'Күні көрсетілмеген')); else if (dt < new Date(new Date().setHours(0, 0, 0, 0))) p.push(T('Дата уже прошла', 'Күні өтіп кеткен'));
   return p;
 }
+/* purchase terms: edit for 30 days, link works 60 days but never ends before the day + 7 */
+var TERM_EDIT = 30, TERM_LIVE = 60;
+function dd(n) { var t = new Date(n); return p2(t.getDate()) + '.' + p2(t.getMonth() + 1) + '.' + t.getFullYear(); }
+function terms(d) {
+  if (!d.paidAt) return null;
+  var day = 864e5, ev = pd(d.date), live = d.paidAt + TERM_LIVE * day;
+  if (ev && ev.getTime() + 8 * day > live) live = ev.getTime() + 8 * day;
+  return { edit: d.paidAt + TERM_EDIT * day, live: live };
+}
+function editClosed(d) { var t = terms(d); return !!(t && Date.now() > t.edit); }
+function invNo(d) { return String(d.slug || d.cid || d.id).toUpperCase(); }
+function payWa(d, sum) {
+  var m = T('Здравствуйте! Оплатил(а) приглашение № ' + invNo(d) + ', ' + money(sum) + '. Отправляю чек.', 'Сәлеметсіз бе! № ' + invNo(d) + ' шақыруын төледім, ' + money(sum) + '. Чекті жіберемін.');
+  return waLink(m, SITE.wa);
+}
+function payStep(n) {
+  var w = $('psw'); if (!w) return;
+  if (+w.getAttribute('data-s') >= n) return;
+  w.setAttribute('data-s', n);
+}
 VIEWS.pay = function (id) {
   var d = draft(id); if (!d) { go('#/my'); return; }
   if (d.cid && (d.status === 'paid' || d.status === 'check')) { location.replace('#/done/' + id); return; }
-  var ds = design(d.design), sum = price(d), probs = payProblems(d);
+  var ds = design(d.design), sum = price(d), probs = payProblems(d), dt = pd(d.date);
   var h = '<div class="pg narrow"><a class="back" href="#/edit/' + id + '">' + IC.back + T('К редактору', 'Редакторға') + '</a><h1>' + T('Публикация', 'Жариялау') + '</h1>' +
-    '<div class="card ord"><div class="thumb sm"><div class="tsc">' + invHTML(d, { mode: 'thumb', lang: d.langs[0] }) + '</div></div><div><b>' + esc(d.names.a + (d.names.b ? ' & ' + d.names.b : '')) + '</b><small>' + esc(tx(ds.n, LANG)) + (ds.tier === 'vip' ? ' · VIP' : '') + ' · ' + esc(fmtDate(d.date, LANG)) + '</small>' +
-    '<ul class="ticks sm"><li>' + IC.check + T('Ссылка для гостей', 'Қонақтарға сілтеме') + '</li><li>' + IC.check + T('Ответы гостей', 'Қонақ жауаптары') + '</li><li>' + IC.check + T('Видео-приглашение', 'Видео-шақыру') + '</li></ul></div></div>';
+    '<div class="psw" id="psw" data-s="1"><div class="psb"><span></span></div><ol><li><i>1</i>' + T('Оплата', 'Төлеу') + '</li><li><i>2</i>' + T('Чек', 'Чек') + '</li><li><i>3</i>' + T('Ссылка', 'Сілтеме') + '</li></ol></div>' +
+    '<div class="card ord"><div class="thumb sm"><div class="tsc">' + invHTML(d, { mode: 'thumb', lang: d.langs[0] }) + '</div></div><div><b>' + esc(d.names.a + (d.names.b ? ' & ' + d.names.b : '')) + '</b><small>' + esc(tx(ds.n, LANG)) + (ds.tier === 'vip' ? ' · VIP' : '') + (dt ? ' · ' + dd(dt) : '') + '</small>' +
+    '<p class="otk">' + IC.check + T('Ссылка, ответы гостей и видео', 'Сілтеме, қонақ жауабы, видео') + '</p></div></div>';
   if (probs.length) h += '<div class="card warn">' + probs.map(esc).join('<br>') + '<br><a href="#/edit/' + id + '">' + T('Исправить', 'Түзету') + '</a></div>';
   if (LIVE && !AUTH) {
-    h += '<div class="card"><h3>1. ' + T('Войдите', 'Кіріңіз') + '</h3><p class="mut">' + T('Приглашение сохранится в вашем аккаунте: ответы гостей придут туда, а ссылка не потеряется.', 'Шақыру аккаунтыңызда сақталады: қонақ жауаптары соған келеді, сілтеме жоғалмайды.') + '</p><button class="btn gbtn wide" onclick="login(\'#/pay/' + id + '\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>';
+    h += '<div class="card"><h3>' + T('Войдите', 'Кіріңіз') + '</h3><p class="mut">' + T('Ответы гостей придут в ваш аккаунт.', 'Қонақ жауаптары аккаунтыңызға келеді.') + '</p><button class="btn gbtn wide" onclick="login(\'#/pay/' + id + '\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>';
     mount(h + '</div>'); return;
   }
-  h += '<div class="card kp"><h3>' + (LIVE ? '' : '') + T('Оплата через Kaspi', 'Kaspi арқылы төлеу') + '</h3><span class="mut">' + T('Сумма к оплате', 'Төлейтін сома') + '</span>' +
+  h += '<div class="card kp"><h3 class="sh"><i>1</i>' + T('Оплатите в Kaspi', 'Kaspi-де төлеңіз') + '</h3>' +
     '<div class="kpa"><div class="kbig">' + money(sum) + '</div><button class="btn o s" onclick="copyText(\'' + sum + '\')">' + IC.copy + T('Копировать', 'Көшіру') + '</button></div>' +
-    '<p class="mut sm">' + T('В Kaspi сумму вводите сами — вставьте её или наберите.', 'Kaspi-де соманы өзіңіз жазасыз — көшіріп қойыңыз немесе теріңіз.') + '</p>' +
-    '<a class="btn kaspi wide" href="' + esc(SITE.kaspi.qr) + '" target="_blank" rel="noopener" onclick="copyText(\'' + sum + '\',\'' + T('Сумма скопирована', 'Сома көшірілді') + '\')">' + T('Оплатить через Kaspi', 'Kaspi арқылы төлеу') + '</a>' +
-    '<div class="kqd"><div class="q">' + qrSvg(SITE.kaspi.qr) + '</div><p class="mut sm">' + T('С компьютера: отсканируйте код камерой телефона.', 'Компьютерден: кодты телефон камерасымен сканерлеңіз.') + '</p></div>' +
-    '<p class="mut sm">' + T('Получатель', 'Алушы') + ': <b>' + esc(SITE.kaspi.owner) + '</b></p>' +
-    '<ol class="kol"><li>' + T('Оплатите в Kaspi', 'Kaspi-де төлеңіз') + '</li><li>' + T('В истории Kaspi откройте платёж и сохраните чек (PDF или скриншот)', 'Kaspi тарихынан төлемді ашып, чекті сақтаңыз (PDF не скриншот)') + '</li><li>' + T('Загрузите чек ниже — ссылка откроется сразу', 'Чекті төменге жүктеңіз — сілтеме бірден ашылады') + '</li></ol></div>' +
-    '<div class="card"><h3>' + T('Чек Kaspi', 'Kaspi чегі') + '</h3><button class="chk" id="chkL"><b>' + T('Выбрать чек', 'Чекті таңдау') + '</b><small>' + T('Фото, скриншот или PDF', 'Сурет, скриншот немесе PDF') + '</small></button>' +
-    '<p class="err" id="kse"></p><button class="btn wide" id="chkB" disabled>' + T('Отправить и получить ссылку', 'Жіберіп, сілтеме алу') + '</button>' +
-    '<p class="mut sm">' + T('Оплачивая, вы принимаете', 'Төлеу арқылы сіз') + ' <a href="#/offer">' + T('оферту', 'офертаны') + '</a>' + T(' и ', ' және ') + '<a href="#/refund">' + T('условия возврата', 'қайтару шарттарын') + '</a>' + T('.', ' қабылдайсыз.') + '</p></div>';
-  if (!LIVE) h += '<div class="card note">' + T('Это предварительная версия сайта: оплата и ссылка здесь не настоящие. После проверки кнопка отправит чек и создаст настоящую ссылку.', 'Бұл сайттың алдын ала нұсқасы: мұнда төлем мен сілтеме нағыз емес. Тексеруден кейін батырма чекті жіберіп, нағыз сілтеме жасайды.') + '<button class="btn o wide" id="demoPay">' + T('Посмотреть, как будет дальше', 'Әрі қарай қалай болатынын көру') + '</button></div>';
-  h += '<p class="mut sm center">' + T('Не хотите заполнять сами?', 'Өзіңіз толтырғыңыз келмей ме?') + ' <a target="_blank" rel="noopener" href="' + waLink(T('Здравствуйте! Нужна помощь с приглашением.', 'Сәлеметсіз бе! Шақыру бойынша көмек керек.'), SITE.wa) + '">' + T('Напишите нам', 'Бізге жазыңыз') + '</a></p></div>';
-  mount(h);
+    '<a class="btn kaspi wide" id="kpGo" href="' + esc(SITE.kaspi.qr) + '" target="_blank" rel="noopener">' + T('Оплатить через Kaspi', 'Kaspi арқылы төлеу') + '</a>' +
+    '<div class="kqd"><div class="q">' + qrSvg(SITE.kaspi.qr) + '</div><p class="mut sm">' + T('С компьютера: отсканируйте камерой телефона.', 'Компьютерден: телефон камерасымен сканерлеңіз.') + '</p></div>' +
+    '<p class="mut sm">' + T('Получатель', 'Алушы') + ': <b>' + esc(SITE.kaspi.owner) + '</b></p></div>' +
+    '<div class="card kp"><h3 class="sh"><i>2</i>' + T('Отправьте чек', 'Чекті жіберіңіз') + '</h3>' +
+    '<p class="mut sm">' + T('Чек — в истории Kaspi: откройте платёж.', 'Чек Kaspi тарихында: төлемді ашыңыз.') + '</p>' +
+    '<button class="chk" id="chkL"><span class="ci">' + IC.up + '</span><span class="ct"><b>' + T('Выбрать чек', 'Чекті таңдау') + '</b><small>' + T('Фото, скриншот или PDF', 'Сурет, скриншот немесе PDF') + '</small></span></button>' +
+    '<p class="err" id="kse"></p><button class="btn wide sbtn" id="chkB" disabled>' + T('Отправить и получить ссылку', 'Жіберіп, сілтеме алу') + '</button>' +
+    '<a class="btn wa o wide wao" id="chkW" target="_blank" rel="noopener" href="' + esc(payWa(d, sum)) + '">' + IC.wa + T('Отправить чек в WhatsApp', 'Чекті WhatsApp-қа жіберу') + '</a>' +
+    '<p class="mut xs">' + T('Оплачивая, вы принимаете', 'Төлеу арқылы сіз') + ' <a href="#/offer">' + T('оферту', 'офертаны') + '</a>' + T(' и ', ' және ') + '<a href="#/refund">' + T('условия возврата', 'қайтару шарттарын') + '</a>' + T('.', ' қабылдайсыз.') + '</p></div>' +
+    '<p class="mut xs center">' + T('Изменять можно ' + TERM_EDIT + ' дней, ссылка работает ' + TERM_LIVE + ' дней после оплаты.', 'Төлегеннен кейін ' + TERM_EDIT + ' күн өзгертуге болады, сілтеме ' + TERM_LIVE + ' күн жұмыс істейді.') + '</p>';
+  if (!LIVE) h += '<div class="card note sm">' + T('Предварительная версия: оплата не настоящая.', 'Алдын ала нұсқа: төлем нағыз емес.') + '<button class="btn o wide" id="demoPay">' + T('Посмотреть, что дальше', 'Әрі қарай не болатынын көру') + '</button></div>';
+  mount(h + '</div>');
   RC = null;
+  $('kpGo').onclick = function () { copyText(String(sum), T('Сумма скопирована', 'Сома көшірілді')); payStep(2); };
+  $('chkW').onclick = function () { payStep(2); };
   $('chkL').onclick = function () {
     pickFile('image/*,application/pdf', function (f) {
-      var e = $('kse'), v = $('chkL'), b = $('chkB'); e.textContent = ''; RC = null; b.disabled = true;
+      var e = $('kse'), v = $('chkL'), b = $('chkB'); e.textContent = ''; RC = null; b.disabled = true; b.classList.remove('ready');
+      var ok = function () {
+        v.classList.add('ok'); b.disabled = false; payStep(3);
+        setTimeout(function () { b.classList.add('ready'); if (b.scrollIntoView) { try { b.scrollIntoView({ behavior: FX_RM ? 'auto' : 'smooth', block: 'center' }); } catch (x) { b.scrollIntoView(false); } } }, 60);
+      };
       var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
       if (isPdf) {
         if (f.size > 1.5e6) { e.textContent = T('PDF больше 1,5 МБ. Загрузите скриншот чека.', 'PDF 1,5 МБ-тан үлкен. Чектің скриншотын жүктеңіз.'); return; }
-        var rd = new FileReader(); rd.onload = function () { RC = { t: 'pdf', d: rd.result, n: f.name.slice(0, 60) }; v.innerHTML = '<b>PDF · ' + esc(f.name) + '</b><small>' + T('Нажмите, чтобы заменить', 'Ауыстыру үшін басыңыз') + '</small>'; b.disabled = false; }; rd.readAsDataURL(f); return;
+        var rd = new FileReader(); rd.onload = function () { RC = { t: 'pdf', d: rd.result, n: f.name.slice(0, 60) }; v.innerHTML = '<span class="ci">' + IC.check + '</span><span class="ct"><b>PDF · ' + esc(f.name) + '</b><small>' + T('Нажмите, чтобы заменить', 'Ауыстыру үшін басыңыз') + '</small></span>'; ok(); }; rd.readAsDataURL(f); return;
       }
-      readImage(f, 1400, function (u) { RC = { t: 'img', d: u, n: f.name.slice(0, 60) }; v.innerHTML = '<img src="' + u + '" alt=""><small>' + T('Нажмите, чтобы заменить', 'Ауыстыру үшін басыңыз') + '</small>'; b.disabled = false; });
+      readImage(f, 1400, function (u) { RC = { t: 'img', d: u, n: f.name.slice(0, 60) }; v.innerHTML = '<img src="' + u + '" alt=""><span class="ct"><b>' + T('Чек выбран', 'Чек таңдалды') + '</b><small>' + T('Нажмите, чтобы заменить', 'Ауыстыру үшін басыңыз') + '</small></span>'; ok(); });
     });
   };
   $('chkB').onclick = function () { payDone(d, sum); };
-  if ($('demoPay')) $('demoPay').onclick = function () { d.demoPaid = true; save(true); go('#/done/' + id); };
+  if ($('demoPay')) $('demoPay').onclick = function () { d.demoPaid = true; d.paidAt = d.paidAt || Date.now(); d.price = sum; save(true); go('#/done/' + id); };
 };
 async function payDone(d, sum) {
   var e = $('kse'), b = $('chkB');
   if (!RC) { e.textContent = T('Загрузите чек', 'Чекті жүктеңіз'); return; }
-  if (!LIVE) { e.textContent = T('В предварительной версии чек не отправляется. Нажмите «Посмотреть, как будет дальше».', 'Алдын ала нұсқада чек жіберілмейді. «Әрі қарай қалай болатынын көру» батырмасын басыңыз.'); return; }
+  if (!LIVE) { d.demoPaid = true; d.paidAt = d.paidAt || Date.now(); d.price = sum; save(true); go('#/done/' + d.id); return; }
   b.disabled = true; e.textContent = T('Проверяем чек…', 'Чекті тексеріп жатырмыз…');
   var fail = function (m) { e.textContent = m; b.disabled = false; };
   var r = null;
@@ -561,13 +590,15 @@ function payOkHTML(d) {
   var t = new Date(d.paidAt || Date.now()), num = String(d.slug || d.cid || d.id).toUpperCase();
   var when = p2(t.getDate()) + '.' + p2(t.getMonth() + 1) + '.' + t.getFullYear() + ', ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
   var chk = d.status === 'check';
+  var tm = terms(d.paidAt ? d : { paidAt: Date.now(), date: d.date });
   var title = d.cid ? (chk ? T('Чек отправлен', 'Чек жіберілді') : T('Оплата прошла', 'Төлем өтті')) : T('Приглашение готово', 'Шақыру дайын');
   var sub = chk ? T('Ссылка уже работает. Мы проверим оплату в течение дня.', 'Сілтеме қазір жұмыс істейді. Төлемді бір күн ішінде тексереміз.') : T('Осталось отправить ссылку гостям.', 'Енді сілтемені қонақтарға жіберсеңіз болды.');
   return '<div class="pok"><div class="pok-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></div>' +
     '<h1>' + title + '</h1><p>' + sub + '</p>' +
     '<div class="pok-r"><div><span>' + T('Сумма', 'Сома') + '</span><b>' + money(d.price || price(d)) + '</b></div>' +
     '<div><span>' + T('Дизайн', 'Дизайн') + '</span><b>' + esc(tx(design(d.design).n, LANG)) + '</b></div>' +
-    '<div><span>' + T('Дата', 'Күні') + '</span><b>' + when + '</b></div></div>' +
+    '<div><span>' + T('Дата', 'Күні') + '</span><b>' + when + '</b></div>' +
+    (tm ? '<div><span>' + T('Изменять можно до', 'Өзгертуге болады') + '</span><b>' + dd(tm.edit) + T('', ' дейін') + '</b></div><div><span>' + T('Ссылка работает до', 'Сілтеме жұмыс істейді') + '</span><b>' + dd(tm.live) + T('', ' дейін') + '</b></div>' : '') + '</div>' +
     '<div class="pok-n"><span>' + T('Приглашение', 'Шақыру') + ' <b>' + esc(num) + '</b></span><button class="pok-cp" onclick="copyText(\'' + esc(num) + '\')">' + T('Копировать', 'Көшіру') + '</button></div>' +
     '<button class="pok-d" id="poDone">' + T('Готово, к ссылке', 'Дайын, сілтемеге өту') + '</button>' +
     '<p class="pok-a">' + IC.check + (chk ? T('Ссылка работает, оплата на проверке', 'Сілтеме жұмыс істейді, төлем тексерілуде') : T('Приглашение активно', 'Шақыру белсенді')) + '</p></div>';

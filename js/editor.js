@@ -39,6 +39,7 @@ function change(fn, keepScroll) { snap(); fn(ED.doc); edStore(); snap(); edRende
 VIEWS.edit = function (id) {
   var d = draft(id);
   if (!d) { go('#/'); return; }
+  if (editClosed(d)) { mount('<div class="msg">' + LOGO + '<h2>' + T('Срок изменений закончился', 'Өзгерту мерзімі бітті') + '</h2><p class="mut">' + T('Изменять можно было до ', 'Өзгертуге ') + dd(terms(d).edit) + T('.', ' дейін болатын.') + '</p><a class="btn o" href="#/see/' + d.id + '">' + T('Посмотреть', 'Көру') + '</a></div>'); return; }
   ED.doc = d; ED.lang = d.langs[0] || 'kk'; ED.undo = []; ED.redo = []; ED.last = JSON.stringify(d); ED.sel = null;
   var ds = design(d.design);
   $('app').innerHTML =
