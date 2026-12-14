@@ -596,3 +596,8 @@ body[data-view="video"] .vcard { background: #241F1B; border-color: rgba(255,255
 .mucat summary::-webkit-details-marker { display: none; }
 .mucat summary:after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; -webkit-transform: rotate(45deg); transform: rotate(45deg); opacity: .5; -webkit-transition: -webkit-transform .25s; transition: transform .25s; }
 .mucat[open] summary:after { -webkit-transform: rotate(-135deg); transform: rotate(-135deg); }
+
+.musrch { position: relative; margin: 0 0 10px; }
+.musrch input.inp { padding-right: 46px; }
+.musrch .ib { position: absolute; right: 3px; top: 50%; margin-top: -22px; }
+.musrch input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
