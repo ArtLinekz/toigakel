@@ -217,7 +217,7 @@ function qrSvg(t) { try { var q = qrcode(0, 'M'); q.addData(t); q.make(); return
 
 /* ---------- cloud (same Supabase project as toigakel 1) ---------- */
 var SB = { u: 'https://hursjefrhwfgdzvxyabo.supabase.co', k: 'sb_publishable_hkV1ZkNqD2uV6RHupz87Aw_cIBqrmt6' };
-var LIVE = /(^|\.)toigakel\.kz$|^toigakel\.onrender\.com$/.test(location.hostname);   // only the real domain signs in and saves to the cloud
+var LIVE = /(^|\.)toigakel\.kz$|^toigakel(-v2)?\.onrender\.com$/.test(location.hostname);   // only the real domain signs in and saves to the cloud
 var AUTH = null, ME = null;
 try { AUTH = JSON.parse(localStorage.getItem('tg_auth') || 'null'); } catch (e) {}
 (function () {   // OAuth return: #access_token=...
