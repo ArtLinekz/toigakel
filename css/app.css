@@ -416,7 +416,6 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
   .ft { padding-bottom: 104px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   .toast { bottom: 92px; bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
-}
 
 /* payment / done success card */
 .pok { position: relative; overflow: hidden; margin: 6px 0 16px; padding: 26px 18px 18px; border-radius: 30px; text-align: center; color: #F4EEE8; background: #1D1916; background-image: radial-gradient(ellipse at 15% 0%, rgba(84,190,120,.28), transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(84,190,120,.22), transparent 50%), radial-gradient(ellipse at 90% 10%, rgba(201,162,87,.18), transparent 45%); border: 1px solid rgba(140,220,170,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 18px 40px rgba(30,24,20,.3); -webkit-animation: pokIn .5s cubic-bezier(.2,.9,.3,1) both; animation: pokIn .5s cubic-bezier(.2,.9,.3,1) both; }
