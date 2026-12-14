@@ -289,7 +289,7 @@ function accAvatar(cls) {
 }
 function accBtn() {
   if (!LIVE || AUTH) return '';
-  return '<button class="inb" onclick="login()" aria-label="' + T('Войти через Google', 'Google арқылы кіру') + '">' + (window.GIC || '') + '<span class="inb-l">' + T('Войти через Google', 'Google арқылы кіру') + '</span><span class="inb-s">' + T('Войти', 'Кіру') + '</span></button>';
+  return '<button class="inb" onclick="login()" aria-label="' + T('Войти через Google', 'Google арқылы кіру') + '">' + (window.GIC || '') + '<span class="inb-s">' + T('Войти', 'Кіру') + '</span></button>';
 }
 function accPaint() { qa('.rl-acc .av').forEach(function (a) { a.outerHTML = accAvatar(); }); qa('.rl-acc .rl-t').forEach(function (t) { t.textContent = (meName() || T('Аккаунт', 'Аккаунт')).split(' ')[0]; }); }
 function accSheet() {
