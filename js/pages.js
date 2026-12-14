@@ -187,13 +187,13 @@ VIEWS.cat = function (c) {
 };
 
 /* ---------- design preview (demo) ---------- */
-var DEMO_G = ['i/ph1.jpg', 'i/ph3.jpg', 'i/ph4.jpg', 'i/ph2.jpg', 'i/ph5.jpg', 'i/ph0.jpg'];
+var DEMO_G = ['i/ph0.jpg', 'i/ph4.jpg', 'i/ph1.jpg', 'i/ph5.jpg', 'i/ph2.jpg', 'i/ph3.jpg'];
 function demoDoc(ds, cat) {
   var doc = newDoc(ds.id, cat), me = LANG === 'ru' ? 'ru' : 'kk';
   doc.langs = [me, me === 'ru' ? 'kk' : 'ru'];
   /* VIP sells photos: show the cover and a few gallery pictures in wedding-type demos */
   if (ds.tier === 'vip' && ['wedding', 'uzatu', 'kudalyk'].indexOf(cat) > -1) {
-    if (!doc.photos.cover) doc.photos.cover = 'i/ph2.jpg';
+    if (!doc.photos.cover) doc.photos.cover = 'i/ph3.jpg';
     doc.photos.g = DEMO_G.filter(function (x) { return x !== doc.photos.cover; }).slice(0, 4);
     doc.blocks.forEach(function (b) { if (b.t === 'gal') b.hidden = false; });
   }
