@@ -313,6 +313,16 @@ function mountInvite(root, doc, opt) {
     mb.setAttribute('style', themeStyle(doc));
     var setUI = function () { mb.classList.toggle('on', !au.paused); };
     au.addEventListener('play', setUI); au.addEventListener('pause', setUI);
+    au.addEventListener('play', function () {
+      try {
+        var ms = navigator.mediaSession;
+        if (!ms) return;
+        if (window.MediaMetadata) ms.metadata = new MediaMetadata({ title: document.title || 'toigakel', artist: 'toigakel' });
+        ['seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'].forEach(function (a) {
+          try { ms.setActionHandler(a, null); } catch (e) {}
+        });
+      } catch (e) {}
+    });
     mb.onclick = function () { if (au.paused) au.play().catch(function () {}); else au.pause(); };
     host.appendChild(mb);
   }

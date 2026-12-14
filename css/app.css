@@ -556,3 +556,10 @@ body[data-view="video"] .hd, body[data-view="video"] .back { color: #eee; }
 .dc-eye svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dc-a .btn { min-height: 40px; font-size: 14px; }
 .g-empty { width: 100%; text-align: center; padding: 30px 16px; }
+
+/* iPhone: no double-tap zoom, no sideways pan */
+html, body { -ms-touch-action: manipulation; touch-action: manipulation; }
+html { overflow-x: hidden; }
+body { max-width: 100%; }
+input, textarea, select { font-size: 16px; }
+.inv, .inv * { overflow-wrap: break-word; word-wrap: break-word; }
