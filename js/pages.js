@@ -481,12 +481,12 @@ VIEWS.pay = function (id) {
     h += '<div class="card"><h3>' + T('Войдите', 'Кіріңіз') + '</h3><p class="mut">' + T('Ответы гостей придут в ваш аккаунт.', 'Қонақ жауаптары аккаунтыңызға келеді.') + '</p><button class="btn gbtn wide" onclick="login(\'#/pay/' + id + '\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>';
     mount(h + '</div>'); return;
   }
-  h += '<div class="card kp"><h3 class="sh"><i>1</i>' + T('Оплатите в Kaspi', 'Kaspi-де төлеңіз') + '</h3>' +
+  h += '<div class="card kp"><h3 class="kh"><i>1</i>' + T('Оплатите в Kaspi', 'Kaspi-де төлеңіз') + '</h3>' +
     '<div class="kpa"><div class="kbig">' + money(sum) + '</div><button class="btn o s" onclick="copyText(\'' + sum + '\')">' + IC.copy + T('Копировать', 'Көшіру') + '</button></div>' +
     '<a class="btn kaspi wide" id="kpGo" href="' + esc(SITE.kaspi.qr) + '" target="_blank" rel="noopener">' + T('Оплатить через Kaspi', 'Kaspi арқылы төлеу') + '</a>' +
     '<div class="kqd"><div class="q">' + qrSvg(SITE.kaspi.qr) + '</div><p class="mut sm">' + T('С компьютера: отсканируйте камерой телефона.', 'Компьютерден: телефон камерасымен сканерлеңіз.') + '</p></div>' +
     '<p class="mut sm">' + T('Получатель', 'Алушы') + ': <b>' + esc(SITE.kaspi.owner) + '</b></p></div>' +
-    '<div class="card kp"><h3 class="sh"><i>2</i>' + T('Отправьте чек', 'Чекті жіберіңіз') + '</h3>' +
+    '<div class="card kp"><h3 class="kh"><i>2</i>' + T('Отправьте чек', 'Чекті жіберіңіз') + '</h3>' +
     '<p class="mut sm">' + T('Чек — в истории Kaspi: откройте платёж.', 'Чек Kaspi тарихында: төлемді ашыңыз.') + '</p>' +
     '<button class="chk" id="chkL"><span class="ci">' + IC.up + '</span><span class="ct"><b>' + T('Выбрать чек', 'Чекті таңдау') + '</b><small>' + T('Фото, скриншот или PDF', 'Сурет, скриншот немесе PDF') + '</small></span></button>' +
     '<p class="err" id="kse"></p><button class="btn wide sbtn" id="chkB" disabled>' + T('Отправить и получить ссылку', 'Жіберіп, сілтеме алу') + '</button>' +

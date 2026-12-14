@@ -636,11 +636,11 @@ body[data-view="d"] { -webkit-transition: background-color .5s ease; transition:
 .psw[data-s="3"] .psb span { width: 100%; }
 .psw ol { list-style: none; padding: 0; margin: 8px 0 0; display: -webkit-box; display: flex; -webkit-box-pack: justify; justify-content: space-between; font-size: 13px; color: var(--c-mut); }
 .psw li { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; -webkit-transition: color .4s; transition: color .4s; }
-.psw li i, .sh i { font-style: normal; display: inline-block; width: 20px; height: 20px; border-radius: 50%; text-align: center; font: 700 12px/20px 'Nunito', sans-serif; background: var(--c-line); color: var(--c-mut); margin-right: 6px; -webkit-transition: background .4s, color .4s; transition: background .4s, color .4s; }
+.psw li i, .kh i { font-style: normal; display: inline-block; width: 20px; height: 20px; border-radius: 50%; text-align: center; font: 700 12px/20px 'Nunito', sans-serif; background: var(--c-line); color: var(--c-mut); margin-right: 6px; -webkit-transition: background .4s, color .4s; transition: background .4s, color .4s; }
 .psw li:nth-child(1), .psw[data-s="2"] li:nth-child(2), .psw[data-s="3"] li:nth-child(2), .psw[data-s="3"] li:nth-child(3) { color: var(--c-ink); }
 .psw li:nth-child(1) i, .psw[data-s="2"] li:nth-child(2) i, .psw[data-s="3"] li:nth-child(2) i, .psw[data-s="3"] li:nth-child(3) i { background: var(--c-acc); color: #fff; }
-.sh { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; margin: 0 0 10px; }
-.sh i { width: 24px; height: 24px; line-height: 24px; font-size: 13px; background: var(--c-acc); color: #fff; margin-right: 9px; }
+.kh { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; margin: 0 0 10px; }
+.kh i { width: 24px; height: 24px; line-height: 24px; font-size: 13px; background: var(--c-acc); color: #fff; margin-right: 9px; }
 .card.ord { padding: 12px; }
 .ord .otk { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; margin: 6px 0 0; font-size: 13px; color: var(--c-mut); }
 .ord .otk svg { width: 15px; height: 15px; color: var(--c-ok); margin-right: 5px; -webkit-flex-shrink: 0; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -665,3 +665,5 @@ body[data-view="d"] { -webkit-transition: background-color .5s ease; transition:
 .btn.wa.o.wao svg { width: 19px; height: 19px; margin-right: 7px; fill: currentColor; }
 .card.note.sm { font-size: 13px; }
 .card.note.sm .btn { margin-top: 8px; }
+
+.kh { font-size: 19px; }
