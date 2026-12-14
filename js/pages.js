@@ -541,7 +541,7 @@ VIEWS.privacy = function () { legalPage('privacy'); };
 VIEWS.refund = function () { legalPage('refund'); };
 VIEWS.music = function () {
   mount('<div class="pg narrow"><h1>' + T('Лицензии музыки', 'Музыка лицензиялары') + '</h1><p class="mut">' + T('Все мелодии взяты с Wikimedia Commons и распространяются по открытым лицензиям.', 'Барлық әуен Wikimedia Commons-тан алынған, ашық лицензиямен таратылады.') + '</p><div class="list">' +
-    TRX.map(function (t) { return '<div class="li"><span class="grow"><b>' + esc(t.a) + ' — ' + esc(LANG === 'ru' ? t.ru : t.kk) + '</b><small>' + esc(t.lic) + (t.by ? ' · ' + esc(t.by) : '') + '</small></span><a class="lk" href="' + esc(t.src) + '" target="_blank" rel="noopener">' + T('Источник', 'Дереккөз') + '</a></div>'; }).join('') + '</div>' +
+    TRX.filter(function (t) { return t.src; }).map(function (t) { return '<div class="li"><span class="grow"><b>' + esc(t.a) + ' — ' + esc(LANG === 'ru' ? t.ru : t.kk) + '</b><small>' + esc(t.lic) + (t.by ? ' · ' + esc(t.by) : '') + '</small></span><a class="lk" href="' + esc(t.src) + '" target="_blank" rel="noopener">' + T('Источник', 'Дереккөз') + '</a></div>'; }).join('') + '</div>' +
     '<p class="mut sm">' + T('Шрифт Toi Script основан на Great Vibes (SIL Open Font License).', 'Toi Script қарпі Great Vibes негізінде жасалған (SIL Open Font License).') + '</p></div>');
 };
 VIEWS.nf = function () { mount('<div class="msg"><b class="n404">404</b><h2>' + T('Такой страницы нет', 'Мұндай бет жоқ') + '</h2><a class="btn" href="#/">' + T('На главную', 'Басты бет') + '</a></div>'); };

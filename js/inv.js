@@ -154,6 +154,8 @@ function coverHTML(doc, o) {
     default: /* frame */
       h = fx + '<div class="cv-in">' + pre + '<div class="wr">' + ART.wreath() + '<div class="wr-c">' + names + '</div></div>' + date + wd + '</div>' + hint;
   }
+  // covers without their own photo slot: show the uploaded photo as a round picture on top
+  if (photo && ['photo', 'split', 'arch'].indexOf(cv) < 0) { var pic = PH(o, 'cover', photo, 'cv-pic'); h = h.replace('<div class="cv-in">', function (m) { return m + pic; }); }
   return '<section class="cv" data-i="0">' + h + '</section>';
 }
 function fxHTML(fx) {
@@ -269,7 +271,11 @@ function stopInvite() {
   cancelAnimationFrame(INV.raf);
   qa('.mbtn,.env,.ltog').forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
 }
-function trackUrl(doc) { var t = TRX[+doc.music]; return doc.music !== '' && doc.music != null && t ? t.u : ''; }
+function trackUrl(doc) {
+  if (doc.music == null || doc.music === '') return '';
+  if (String(doc.music).indexOf('sb') === 0) return doc.mu && doc.mu.u || '';   // song from the toigakel library (Supabase)
+  var t = TRX[+doc.music]; return t ? t.u : '';
+}
 
 /* opt: {mode, lang, guest, cid, scroller(element or null=window), host(element to put floating buttons in), noEnv} */
 function mountInvite(root, doc, opt) {

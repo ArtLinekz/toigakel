@@ -161,9 +161,10 @@ function fmtDots(s) { var d = pd(s); if (!d) return ''; return String(d.getDate(
 function wday(s, l) { var d = pd(s); if (!d) return ''; return WDF[l || 'kk'][(d.getDay() + 6) % 7]; }
 
 /* ---------- images ---------- */
-function readImage(file, max, cb) {
-  if (!file) return;
-  if (!/^image\//.test(file.type || 'image/')) { toast(T('Это не фото', 'Бұл фото емес')); return; }
+function readImage(file, max, cb, q, fail) {   // fail: optional, called when the photo can't be read
+  fail = fail || function () {};
+  if (!file) { fail(); return; }
+  if (!/^image\//.test(file.type || 'image/')) { toast(T('Это не фото', 'Бұл фото емес')); fail(); return; }
   var r = new FileReader();
   r.onload = function () {
     var im = new Image();
@@ -171,18 +172,26 @@ function readImage(file, max, cb) {
       var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
       var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      try { cb(c.toDataURL('image/jpeg', 0.8)); } catch (e) { toast(T('Не удалось прочитать фото', 'Фотоны оқу мүмкін болмады')); }
+      var u = '';
+      try { u = c.toDataURL('image/jpeg', q || 0.8); } catch (e) { toast(T('Не удалось прочитать фото', 'Фотоны оқу мүмкін болмады')); fail(); return; }
+      cb(u);
     };
-    im.onerror = function () { toast(T('Не удалось открыть фото (HEIC?). Сохраните как JPEG.', 'Фото ашылмады (HEIC?). JPEG етіп сақтаңыз.')); };
+    im.onerror = function () { toast(T('Не удалось открыть фото (HEIC?). Сохраните как JPEG.', 'Фото ашылмады (HEIC?). JPEG етіп сақтаңыз.')); fail(); };
     im.src = r.result;
   };
+  r.onerror = function () { fail(); };
   r.readAsDataURL(file);
 }
-function pickFile(accept, cb) {
+function pickFile(accept, cb, multi) {   // multi: cb gets an array of files
   var i = document.createElement('input'); i.type = 'file'; i.accept = accept || 'image/*';
+  if (multi) i.multiple = true;
   i.style.cssText = 'position:fixed;left:-9999px;top:0';
   document.body.appendChild(i);
-  i.onchange = function () { var f = i.files && i.files[0]; document.body.removeChild(i); if (f) cb(f); };
+  i.onchange = function () {
+    var fs = i.files ? Array.prototype.slice.call(i.files) : []; document.body.removeChild(i);
+    if (!fs.length) return;
+    if (multi) cb(fs); else cb(fs[0]);
+  };
   i.click();
 }
 

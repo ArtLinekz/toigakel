@@ -168,12 +168,13 @@ function toolMore() {
 function photoMenu(key) {
   var cur = key === 'cover' ? ED.doc.photos.cover : ED.doc.photos.g[+key.split('.')[1]];
   var b = sheet('<div class="list">' +
-    '<button class="li" id="pmUp">' + IC.photo + T('Загрузить с телефона', 'Телефоннан жүктеу') + '</button>' +
+    '<button class="li" id="pmUp">' + IC.photo + (key === 'cover' ? T('Загрузить с телефона', 'Телефоннан жүктеу') : T('Загрузить с телефона (можно несколько)', 'Телефоннан жүктеу (бірнешеуін қатар)')) + '</button>' +
     (key === 'cover' ? '<button class="li" id="pmLib">' + IC.layers + T('Выбрать из наших фото', 'Біздің фотолардан таңдау') + '</button>' : '') +
     (cur ? '<button class="li danger" id="pmDel">' + IC.trash + T('Убрать фото', 'Фотоны алып тастау') + '</button>' : '') + '</div>',
     { title: T('Фото', 'Фото') });
   b.querySelector('#pmUp').onclick = function () {
     closeSheet(true);
+    if (key !== 'cover') { pickFile('image/*', function (fs) { addPhotos(fs, +key.split('.')[1]); }, true); return; }
     pickFile('image/*', function (f) {
       readImage(f, key === 'cover' ? 1400 : 1100, function (u) {
         change(function (d) { if (key === 'cover') d.photos.cover = u; else d.photos.g[+key.split('.')[1]] = u; if (key !== 'cover') d.blocks.forEach(function (x) { if (x.t === 'gal') x.hidden = false; }); });
@@ -190,13 +191,43 @@ function photoMenu(key) {
   var del = b.querySelector('#pmDel');
   if (del) del.onclick = function () { closeSheet(true); change(function (d) { if (key === 'cover') d.photos.cover = ''; else d.photos.g.splice(+key.split('.')[1], 1); }); };
 }
+/* several photos at once into the gallery; at = slot the first one goes to (replaces it if taken) */
+var GMAX = 8;
+function addPhotos(files, at) {
+  var g = ED.doc.photos.g, room = GMAX - g.length + (at < g.length ? 1 : 0);
+  var list = files.slice(0, Math.max(0, room)), out = [], left = list.length;
+  if (!left) { toast(T('Уже 8 фото — уберите одно, чтобы добавить новое', '8 фото толды — жаңасын қосу үшін біреуін алып тастаңыз')); return; }
+  toast(T('Загружаем фото…', 'Фото жүктелуде…'));
+  list.forEach(function (f, n) {
+    var done = function (u) {
+      if (u) out[n] = u;
+      if (--left) return;
+      var ok = out.filter(function (x) { return x; });
+      if (!ok.length) return;
+      change(function (d) {
+        var gg = d.photos.g;
+        ok.forEach(function (u2, k) { if (k === 0 && at < gg.length) gg[at] = u2; else if (gg.length < GMAX) gg.push(u2); });
+        d.blocks.forEach(function (x) { if (x.t === 'gal') x.hidden = false; });
+      });
+      toast(ok.length + ' ' + T('фото добавлено', 'фото қосылды') + (files.length > list.length ? T(' (максимум 8)', ' (ең көбі 8)') : ''));
+    };
+    readImage(f, 1000, done, 0.75, function () { done(null); });
+  });
+}
 function toolPhoto() {
   var d = ED.doc, g = d.photos.g;
   var b = sheet('<p class="mut">' + T('Главное фото — на обложке. Остальные — в разделе «Фотографии» (до 8 шт.).', 'Басты фото — мұқабада. Қалғандары «Фотолар» бөлімінде (8-ге дейін).') + '</p>' +
     '<div class="pgrid"><button data-k="cover" class="' + (d.photos.cover ? '' : 'emp') + '"' + (d.photos.cover ? ' style="background-image:url(&quot;' + esc(d.photos.cover) + '&quot;)"' : '') + '><span>' + T('Обложка', 'Мұқаба') + '</span></button>' +
     g.map(function (s, i) { return '<button data-k="g.' + i + '" style="background-image:url(&quot;' + esc(s) + '&quot;)"></button>'; }).join('') +
-    (g.length < 8 ? '<button data-k="g.' + g.length + '" class="emp">' + IC.plus + '</button>' : '') + '</div>', { title: T('Фото', 'Фото') });
-  b.onclick = function (e) { var x = e.target.closest('[data-k]'); if (!x) return; closeSheet(true); photoMenu(x.getAttribute('data-k')); };
+    (g.length < GMAX ? '<button data-k="add" class="emp">' + IC.plus + '</button>' : '') + '</div>' +
+    (g.length < GMAX ? '<button class="btn wide" id="pmMany">' + IC.photo + T('Добавить несколько фото', 'Бірнеше фото қосу') + '</button>' : ''), { title: T('Фото', 'Фото') });
+  var many = function () { closeSheet(true); pickFile('image/*', function (fs) { addPhotos(fs, ED.doc.photos.g.length); }, true); };
+  b.onclick = function (e) {
+    if (e.target.closest('#pmMany')) { many(); return; }
+    var x = e.target.closest('[data-k]'); if (!x) return;
+    if (x.getAttribute('data-k') === 'add') { many(); return; }
+    closeSheet(true); photoMenu(x.getAttribute('data-k'));
+  };
 }
 
 /* ---------- info form ---------- */
@@ -258,30 +289,55 @@ function toolSecs() {
 }
 
 /* ---------- music ---------- */
-var MOODS = [['toy', L2('Той әуендері', 'Свадебные')], ['tender', L2('Нәзік', 'Нежные')], ['calm', L2('Байсалды', 'Спокойные')], ['joy', L2('Көңілді', 'Весёлые')], ['fest', L2('Салтанатты', 'Торжественные')], ['kids', L2('Балаларға', 'Детские')], ['mem', L2('Еске алу', 'Память')]];
+var MOODS = [['old', L2('Бұрынғы сайттағы әуендер', 'Мелодии с прошлого сайта')], ['toy', L2('Той әуендері', 'Свадебные')], ['tender', L2('Нәзік', 'Нежные')], ['calm', L2('Байсалды', 'Спокойные')], ['joy', L2('Көңілді', 'Весёлые')], ['fest', L2('Салтанатты', 'Торжественные')], ['kids', L2('Балаларға', 'Детские')], ['mem', L2('Еске алу', 'Память')]];
 var prevAu = null;
+function muRow(val, title, artist, url, on) {
+  return '<label class="li rad"><input type="radio" name="mu" value="' + esc(val) + '"' + (on ? ' checked' : '') + '><span class="grow"><b>' + esc(title) + '</b><small>' + esc(artist) + '</small></span>' +
+    '<button type="button" class="ib s pl" data-pu="' + esc(url) + '" aria-label="' + T('Послушать', 'Тыңдау') + '">' + IC.play + '</button></label>';
+}
+function songsHTML(list, d) {
+  var first = CAT2SB[d.cat] || 'wed';
+  var cats = SBCAT.slice().sort(function (x, y) { return (x[0] === first ? 0 : 1) - (y[0] === first ? 0 : 1); });
+  return cats.map(function (c) {
+    var items = list.filter(function (s) { return s.cat === c[0]; });
+    if (!items.length) return '';
+    return '<h4 class="lh">' + esc(LANG === 'ru' ? c[2] : c[1]) + ' · ' + items.length + '</h4><div class="list">' + items.map(function (s) {
+      return muRow('sb' + s.n, s.title, s.artist, s.url, String(d.music) === 'sb' + s.n);
+    }).join('') + '</div>';
+  }).join('');
+}
 function toolMusic() {
   var d = ED.doc;
-  var h = '<p class="mut">' + T('Музыка начинает играть, когда гость открывает конверт. Все треки с открытой лицензией.', 'Әуен қонақ конвертті ашқанда ойнайды. Барлық әуен ашық лицензиямен.') + '</p>' +
+  var h = '<p class="mut">' + T('Музыка начинает играть, когда гость открывает конверт.', 'Әуен қонақ конвертті ашқанда ойнайды.') + '</p>' +
     '<div class="list"><label class="li rad"><input type="radio" name="mu" value=""' + (d.music === '' ? ' checked' : '') + '><span class="grow">' + T('Без музыки', 'Әуенсіз') + '</span></label></div>' +
+    '<div id="sbSongs"><p class="mut sm">' + T('Загружаем песни…', 'Әндер жүктелуде…') + '</p></div>' +
     MOODS.map(function (m) {
       var items = TRX.map(function (t, i) { return [t, i]; }).filter(function (x) { return x[0].m === m[0]; });
       if (!items.length) return '';
       return '<h4 class="lh">' + esc(tx(m[1], LANG)) + '</h4><div class="list">' + items.map(function (x) {
         var t = x[0], i = x[1];
-        return '<label class="li rad"><input type="radio" name="mu" value="' + i + '"' + (String(d.music) === String(i) ? ' checked' : '') + '><span class="grow"><b>' + esc(LANG === 'ru' ? t.ru : t.kk) + '</b><small>' + esc(t.a) + '</small></span>' +
-          '<button type="button" class="ib s pl" data-pl="' + i + '" aria-label="' + T('Послушать', 'Тыңдау') + '">' + IC.play + '</button></label>';
+        return muRow(String(i), LANG === 'ru' ? t.ru : t.kk, t.a, t.u, String(d.music) === String(i));
       }).join('') + '</div>';
     }).join('') + '<p class="mut sm"><a href="#/music" onclick="closeSheet()">' + T('Лицензии и авторы', 'Лицензиялар мен авторлар') + '</a></p>';
   var b = sheet(h, { title: T('Музыка', 'Музыка'), onClose: function () { if (prevAu) { prevAu.pause(); prevAu = null; } } });
-  b.onchange = function (e) { if (e.target.name !== 'mu') return; var v = e.target.value; change(function (dd) { dd.music = v; }); toast(v === '' ? T('Без музыки', 'Әуенсіз') : T('Музыка выбрана', 'Әуен таңдалды')); };
+  loadSongs(function (list) {
+    var box = b.querySelector('#sbSongs'); if (!box) return;
+    box.innerHTML = list.length ? songsHTML(list, ED.doc) : '<p class="mut sm">' + T('Песни из библиотеки сейчас не загрузились. Попробуйте позже.', 'Кітапханадағы әндер қазір жүктелмеді. Кейінірек қайталап көріңіз.') + '</p>';
+  });
+  b.onchange = function (e) {
+    if (e.target.name !== 'mu') return; var v = e.target.value, song = null;
+    if (v.indexOf('sb') === 0) (SONGS || []).forEach(function (s) { if ('sb' + s.n === v) song = s; });
+    change(function (dd) { dd.music = v; if (song) dd.mu = { u: song.url, t: song.title, a: song.artist }; else delete dd.mu; });
+    toast(v === '' ? T('Без музыки', 'Әуенсіз') : T('Музыка выбрана', 'Әуен таңдалды'));
+  };
   b.onclick = function (e) {
-    var p = e.target.closest('[data-pl]'); if (!p) return; e.preventDefault();
-    var i = +p.getAttribute('data-pl');
-    qa('[data-pl]', b).forEach(function (x) { x.innerHTML = IC.play; });
-    if (prevAu && prevAu._i === i && !prevAu.paused) { prevAu.pause(); return; }
+    var p = e.target.closest('[data-pu]'); if (!p) return; e.preventDefault();
+    var u = p.getAttribute('data-pu');
+    qa('[data-pu]', b).forEach(function (x) { x.innerHTML = IC.play; });
+    if (prevAu && prevAu._u === u && !prevAu.paused) { prevAu.pause(); return; }
     if (prevAu) prevAu.pause();
-    prevAu = new Audio(TRX[i].u); prevAu._i = i; prevAu.play().then(function () { p.innerHTML = IC.pause; }, function () { toast(T('Не удалось включить', 'Қосылмады')); });
+    prevAu = new Audio(u); prevAu._u = u; p.innerHTML = IC.pause;
+    var pr = prevAu.play(); if (pr && pr.then) pr.then(null, function () { p.innerHTML = IC.play; toast(T('Не удалось включить', 'Қосылмады')); });
   };
 }
 

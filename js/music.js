@@ -299,5 +299,23 @@ var TRX=[
 "lic": "Public domain",
 "by": "Musopen Symphony",
 "src": "https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_II._The_Death_of_Aase_(Musopen_Symphony).flac"
-}
+},
+{"a": "Yiruma", "kk": "River Flows In You", "ru": "River Flows In You", "m": "old", "u": "/a/au0.0eadd86c.mp3", "lic": "", "by": "", "src": ""},
+{"a": "Нұрғиса Тілендиев", "kk": "Аққу (күй)", "ru": "Аққу (кюй)", "m": "old", "u": "/a/au1.84c4e836.mp3", "lic": "", "by": "", "src": ""},
+{"a": "Erke Esmahan", "kk": "Сен", "ru": "Сен", "m": "old", "u": "/a/au2.027d3d31.mp3", "lic": "", "by": "", "src": ""}
 ];
+
+/* Songs Akzhol uploaded to the toigakel library on the first site (Supabase table "songs", public read). */
+var SBCAT = [['wed', 'Той әндері', 'Свадебные песни'], ['qyz', 'Қыз ұзату', 'Кыз узату'], ['tus', 'Тұсаукесер, балаларға', 'Тусаукесер, детские'], ['sun', 'Сүндет той', 'Сундет той'], ['mer', 'Мерейтой, ата-ана', 'Юбилей, родителям']];
+var CAT2SB = { wedding: 'wed', kudalyk: 'wed', korp: 'wed', uzatu: 'qyz', tusau: 'tus', besik: 'tus', tugan: 'tus', sundet: 'sun', merey: 'mer' };
+var SONGS = null, songWait = [];
+function loadSongs(cb) {
+  if (SONGS) { cb(SONGS); return; }
+  songWait.push(cb); if (songWait.length > 1) return;
+  var end = function (list) { SONGS = list; var w = songWait; songWait = []; w.forEach(function (f) { f(list); }); if (!list.length) SONGS = null; };
+  try {
+    fetch(SB.u + '/rest/v1/songs?select=n,title,artist,cat,url&active=eq.true&order=n.asc', { headers: { apikey: SB.k, Authorization: 'Bearer ' + SB.k } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (a) { end((a || []).filter(function (x) { return x && x.url && /^https:\/\//.test(x.url); })); }, function () { end([]); });
+  } catch (e) { end([]); }
+}
