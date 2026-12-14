@@ -316,7 +316,22 @@ function demoVideo() {
   Promise.all([ready, img]).then(function () { if ($('vdemo')) vLoop(d, lang); });
 }
 window.addEventListener('hashchange', function () { if (!/^#\/d\//.test(location.hash)) document.body.style.backgroundColor = ''; var w = $('vdemo'); if (w) { cancelAnimationFrame(VID.raf); w.parentNode.removeChild(w); } });
+/* making an invitation needs the client's Google account first, so every order belongs to its owner */
+function needSignIn(back) {
+  sheet('<div class="acs">' + LOGO + '<b class="acs-n">' + T('Сначала войдите', 'Алдымен кіріңіз') + '</b><p class="mut">' + T('Приглашение сохранится в вашем Google-аккаунте. Так вы увидите свои заказы с любого телефона, и их не увидит никто другой.', 'Шақыру сіздің Google аккаунтыңызда сақталады. Сонда тапсырыстарыңызды кез келген телефоннан көресіз, ал басқа ешкім көрмейді.') + '</p>' +
+    '<button class="btn gbtn wide" id="nsG">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>', { title: T('Вход', 'Кіру') });
+  var g = $('nsG'); if (g) g.onclick = function () { g.disabled = true; login(back); };
+}
+document.addEventListener('click', function (e) {
+  if (!LIVE || AUTH || !e.target.closest) return;
+  var a = e.target.closest('a[href^="#/new/"]'); if (!a) return;
+  e.preventDefault(); needSignIn(a.getAttribute('href'));
+}, true);
 VIEWS.new = function (arg) {
+  if (LIVE && !AUTH) {   // opened by address: ask to sign in, then come back here
+    mount('<div class="msg">' + LOGO + '<h2>' + T('Сначала войдите', 'Алдымен кіріңіз') + '</h2><p class="mut">' + T('Приглашение сохранится в вашем Google-аккаунте.', 'Шақыру сіздің Google аккаунтыңызда сақталады.') + '</p><button class="btn gbtn" onclick="login(\'#/new/' + esc(arg).replace(/'/g, '') + '\')">' + GIC + T('Войти через Google', 'Google арқылы кіру') + '</button></div>');
+    return;
+  }
   var p = arg.split('/'), cat = p[1] || design(p[0]).cats[0], d = null;
   /* reuse an untouched draft of the same design (a second tap or Back must not make a copy) */
   for (var i = 0; i < DB.drafts.length; i++) {

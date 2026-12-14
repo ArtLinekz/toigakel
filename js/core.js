@@ -28,7 +28,7 @@ function save(now) {
 }
 /* every invitation belongs to the Google account it was made or paid in; other accounts never see it */
 function mine() { var me = myId(); return DB.drafts.filter(function (d) { return (d.own || '') === me; }); }
-function draft(id) { var me = myId(); for (var i = 0; i < DB.drafts.length; i++) if (DB.drafts[i].id === id && (DB.drafts[i].own || '') === me) return DB.drafts[i]; return null; }
+function draft(id) { if (LIVE && !AUTH) return null; var me = myId(); for (var i = 0; i < DB.drafts.length; i++) if (DB.drafts[i].id === id && (DB.drafts[i].own || '') === me) return DB.drafts[i]; return null; }
 
 /* ---------- language ---------- */
 var LANG = DB.lang || ((navigator.language || '').slice(0, 2) === 'ru' ? 'ru' : 'kk');

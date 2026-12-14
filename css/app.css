@@ -699,3 +699,4 @@ body[data-view="d"] { -webkit-transition: background-color .5s ease; transition:
 .acs .btn { margin-top: 14px; }
 .acs .btn svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
 @media (max-width: 350px) { .inb-s { display: none; } .inb { width: 38px; padding: 0; -webkit-box-pack: center; justify-content: center; } .inb .gic { margin-right: 0; } }
+.acs .lg { width: 56px; height: 56px; margin: 4px 0 10px; }
