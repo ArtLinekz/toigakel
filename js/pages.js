@@ -128,7 +128,7 @@ function catSwipe() {
 VIEWS.home = function () {
   var hero = newDoc('gulshoq', 'wedding'); hero.langs = [LANG === 'ru' ? 'ru' : 'kk'];
   var h = '<section class="hero"><div class="hero-t">' +
-    '<h1>' + T('Красивое онлайн-приглашение на ваш той', 'Тойыңызға әдемі онлайн-шақыру') + '</h1>' +
+    '<h1>' + T('Онлайн-приглашение на той — сайт-приглашение за 5 минут', 'Тойға онлайн шақырту — сайт шақыртуды 5 минутта жасаңыз') + '</h1>' +
     '<p class="lead">' + T('Выберите дизайн, поменяйте текст прямо на телефоне и отправьте ссылку в WhatsApp. Ответы гостей приходят сразу.', 'Дизайнды таңдаңыз, мәтінді телефонда өзгертіңіз де, сілтемені WhatsApp-қа жіберіңіз. Қонақтардың жауабы бірден келеді.') + '</p>' +
     '<div class="row2 hero-a"><a class="btn" href="#cat" onclick="document.getElementById(\'cat\').scrollIntoView({behavior:\'smooth\'});return false">' + T('Выбрать дизайн', 'Дизайн таңдау') + '</a><a class="btn o" href="#/d/gulshoq/wedding">' + IC.eye + T('Пример', 'Үлгі') + '</a></div>' +
     '<ul class="ticks"><li>' + IC.check + T('от ', '') + money(SITE.price.std) + T('', '-ден бастап') + '</li><li>' + IC.check + T('Kaspi', 'Kaspi') + '</li><li>' + IC.check + T('Казахский и русский', 'Қазақша және орысша') + '</li></ul></div>' +
@@ -138,7 +138,7 @@ VIEWS.home = function () {
     '<p class="mut kind-n">' + kindNote() + '</p>' + tierHTML() +
     '<div class="grid" id="grid">' + gridHTML() + '</div></section>' +
     howHTML() + featHTML() + pricesHTML() +
-    '<section class="sec2"><h2>' + T('Частые вопросы', 'Жиі қойылатын сұрақтар') + '</h2>' + FAQS().slice(1, 5).map(faqItem).join('') + '<a class="btn o" href="#/faq">' + T('Все вопросы', 'Барлық сұрақ') + '</a></section>';
+    '<section class="sec2"><h2>' + T('Частые вопросы', 'Жиі қойылатын сұрақтар') + '</h2>' + FAQS().slice(1, 5).map(faqItem).join('') + '<a class="btn o" href="#/faq">' + T('Все вопросы', 'Барлық сұрақ') + '</a></section>' + seoHTML();
   mount(h, { cls: 'home' });
   qa('.chips button').forEach(function (b) { b.onclick = function () { catPick(b); }; });
   catSwipe();
@@ -147,6 +147,16 @@ VIEWS.home = function () {
   cbarTop();
   if (!DB.lang && !(DB.seen & 2)) langAsk();
 };
+/* plain text and real links for people who come from Google search */
+function seoHTML() {
+  var kk = [['Онлайн шақырту', '/onlain-shakyrtu/'], ['Той шақыру', '/toi-shakyru/'], ['Үйлену тойға шақырту', '/shakyrtu/uylenu-toi/'], ['Қыз ұзатуға шақырту', '/shakyrtu/kyz-uzatu/'], ['Құдалыққа шақырту', '/shakyrtu/kudalyk/'], ['Мерейтойға шақырту', '/shakyrtu/merey-toi/'], ['Тұсау кесерге шақырту', '/shakyrtu/tusau-keser/'], ['Сүндет тойға шақырту', '/shakyrtu/sundet-toi/'], ['Бесік тойға шақырту', '/shakyrtu/besik-toi/'], ['Туған күнге шақырту', '/shakyrtu/tugan-kun/']];
+  var ru = [['Онлайн-приглашение', '/priglashenie/onlain/'], ['Электронное приглашение', '/priglashenie/elektronnoe/'], ['Пригласительное на той', '/priglashenie/na-toi/'], ['Приглашение на свадьбу', '/priglashenie/svadba/'], ['Приглашение на кыз узату', '/priglashenie/kyz-uzatu/'], ['Онлайн-приглашение на той', '/priglashenie/']];
+  var li = function (x) { return '<a href="' + x[1] + '">' + x[0] + '</a>'; };
+  return '<section class="sec2 seo"><h2>' + T('Сайт-приглашение и электронное приглашение на той', 'Сайт шақырту және тойға онлайн шақыру') + '</h2>' +
+    '<p class="mut">' + T('toigakel помогает сделать онлайн-приглашение на свадьбу, кыз узату, кудалык, юбилей, тусаукесер и сундет той. Это электронное пригласительное в виде сайта: гость открывает ссылку в WhatsApp, видит конверт, слышит музыку и отвечает, придёт ли он.',
+      'toigakel арқылы үйлену тойға, қыз ұзатуға, құдалыққа, мерейтойға, тұсаукесер мен сүндет тойға онлайн шақырту жасайсыз. Бұл сайт түріндегі электронды шақыру: қонақ сілтемені WhatsApp-та ашады, конвертті көреді, әуенді естиді және келетінін жазады.') + '</p>' +
+    '<div class="seol">' + (LANG === 'ru' ? ru.concat(kk) : kk.concat(ru)).map(li).join('') + '</div></section>';
+}
 function langAsk() {
   DB.seen |= 2; save();
   var b = sheet('<p class="lead">Тілді таңдаңыз · Выберите язык</p><div class="row2"><button class="btn" data-l="kk">Қазақша</button><button class="btn o" data-l="ru">Русский</button></div>', { title: 'toigakel' });

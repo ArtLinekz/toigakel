@@ -700,3 +700,5 @@ body[data-view="d"] { -webkit-transition: background-color .5s ease; transition:
 .acs .btn svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
 @media (max-width: 350px) { .inb-s { display: none; } .inb { width: 38px; padding: 0; -webkit-box-pack: center; justify-content: center; } .inb .gic { margin-right: 0; } }
 .acs .lg { width: 56px; height: 56px; margin: 4px 0 10px; }
+
+.seo .seol{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.seo .seol a{font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);color:inherit;text-decoration:none}
